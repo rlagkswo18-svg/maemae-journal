@@ -1,0 +1,55 @@
+name: 장 시황 수집
+
+on:
+  schedule:
+    - cron: "10 11 * * 1-5"   # 평일 20:10 KST (UTC 11:10)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "날짜 (YYYY-MM-DD, 비우면 오늘)"
+        required: false
+      backfill_start:
+        description: "과거 채우기 시작일 (YYYY-MM-DD)"
+        required: false
+      backfill_end:
+        description: "과거 채우기 종료일 (YYYY-MM-DD)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macro
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 설치
+        run: pip install requests beautifulsoup4 lxml pykrx
+      - name: 수집
+        env:
+          IN_DATE: ${{ inputs.date }}
+          BF_START: ${{ inputs.backfill_start }}
+          BF_END: ${{ inputs.backfill_end }}
+        run: |
+          if [ -n "$BF_START" ] && [ -n "$BF_END" ]; then
+            python scripts/collect.py --backfill "$BF_START" "$BF_END"
+          elif [ -n "$IN_DATE" ]; then
+            python scripts/collect.py --date "$IN_DATE"
+          else
+            python scripts/collect.py
+          fi
+      - name: 저장
+        run: |
+          git config user.name "maemae-bot"
+          git config user.email "maemae-bot@users.noreply.github.com"
+          git add macro
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "시황 $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
