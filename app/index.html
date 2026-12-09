@@ -227,7 +227,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2125'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2140'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -451,6 +451,28 @@ function parseBackup(txt){
     if (ent.length) { cols[k] = ent; n += ent.length; }
   }
   return n ? {cols, n} : null;
+}
+/* 자동 백업: 업데이트·되돌리기 직전(앱이 부름) + 매일 첫 실행 때. 앱 안 30개 + 폰 '다운로드/매매일지백업'(앱을 지워도 남음) */
+window.__autoBackup = function(reason){
+  try {
+    if (!(window.MaemaeApp && MaemaeApp.autoBackup)) return 'no-app';
+    if (S.draft && S.draft.dirty) { try { keepDraft(); } catch (e) {} }
+    const r = MaemaeApp.autoBackup(backupText(), reason || 'manual');
+    try { localStorage.setItem('tj-last-backup', JSON.stringify({at: Date.now(), reason, r})); } catch (e) {}
+    return r || 'ok';
+  } catch (e) { return 'err'; }
+};
+function dailyBackup(){
+  try { const l = JSON.parse(localStorage.getItem('tj-last-backup') || 'null'); if (l && new Date(l.at).toDateString() === new Date().toDateString()) return; } catch (e) {}
+  window.__autoBackup('daily');
+}
+function backupListHtml(){
+  if (!(window.MaemaeApp && MaemaeApp.listBackups)) return '<div class="note">앱에서만 보여요</div>';
+  let xs = []; try { xs = JSON.parse(MaemaeApp.listBackups() || '[]'); } catch (e) {}
+  if (!xs.length) return '<div class="note">아직 자동 백업이 없어요</div>';
+  const lab = {update: '업데이트 전', rollback: '되돌리기 전', daily: '매일', manual: '직접'};
+  return xs.slice(0, 15).map(x => { const m = x.name.match(/maemae-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})\d{2}-(\w+)/); const t = m ? `${+m[2]}.${+m[3]} ${m[4]}:${m[5]}` : x.name;
+    return `<div class="li"><div style="flex:1"><div class="t">${t} <span class="note">${lab[m?.[6]] || ''}</span></div><div class="s">${Math.max(1, Math.round(x.size / 1024))}KB</div></div><button class="btn" data-act="bkLoad" data-name="${esc(x.name)}">불러오기</button></div>`; }).join('');
 }
 async function restoreBackup(p){
   let n = 0, i = 0;
@@ -1152,7 +1174,8 @@ VIEWS.sub = ({k}) => {
     <div id="tbP" class="note" style="margin:8px 0"></div><div class="row"><button class="btn" data-act="tbPrev">미리 보기</button><button class="btn primary" data-act="tbGo">등록</button></div></div>`};
   if (k === 'alias') return {title: '줄임말 사전', html: `<div class="card"><div class="note" style="margin-bottom:8px">한 줄에 하나, "줄임말=종목명"</div><label class="f"><textarea id="alias" class="mono" style="min-height:380px">${esc(Object.entries(S.aliases).map(([a, b]) => a + '=' + b).join('\n'))}</textarea></label><button class="btn primary wide" style="margin-top:10px" data-act="saveAlias">저장</button></div>`};
   if (k === 'export') return {title: '내보내기', html: `<div class="card"><button class="btn primary wide" data-act="exp" data-k="days">종목·일 CSV</button><button class="btn wide" style="margin-top:8px" data-act="exp" data-k="journals">일지 CSV</button><div class="note" style="margin-top:8px">파일 받기가 막히면 내용을 복사해요. 엑셀에 붙여넣으면 돼요.</div></div>`};
-  if (k === 'backup') return {title: '백업', html: `<div class="card"><h2>백업 파일 내보내기</h2><div class="note" style="margin-bottom:10px">${S.dbState === 'local' ? '이 폰에 저장된' : '저장된'} 기록: ${LOCAL_KINDS.map(x => `${KIND_LABEL[x]} ${S.db[x].size}`).join(' · ')}<br>기본 데이터는 앱 안에 들어 있어서, 직접 쓰거나 고친 기록만 백업돼요.</div>
+  if (k === 'backup') return {title: '백업', html: `<div class="card"><h2>자동 백업 <small>업데이트 전·매일 첫 실행</small></h2><div class="note" style="margin-bottom:8px">앱 안에 최근 30개, 폰 <b>다운로드/매매일지백업</b> 폴더에도 저장돼요(앱을 지워도 남아요).</div>${backupListHtml()}<button class="btn wide" style="margin-top:8px" data-act="bkNow">지금 백업하기</button></div>
+    <div class="card"><h2>백업 파일 내보내기</h2><div class="note" style="margin-bottom:10px">${S.dbState === 'local' ? '이 폰에 저장된' : '저장된'} 기록: ${LOCAL_KINDS.map(x => `${KIND_LABEL[x]} ${S.db[x].size}`).join(' · ')}<br>기본 데이터는 앱 안에 들어 있어서, 직접 쓰거나 고친 기록만 백업돼요.</div>
     <div class="row"><button class="btn primary" data-act="bkFile">백업 파일 내보내기</button><button class="btn" data-act="bkCopy">복사</button></div>
     <div class="note" style="margin-top:8px">앱에서는 파일 받기가 안 될 수 있어요. 그땐 '복사'를 눌러 카톡 나에게 보내기나 메모장에 붙여넣어 두세요.</div>
     <div id="bkOutW" style="display:none;margin-top:10px"><label class="f">복사가 막혀서 여기 띄웠어요. 길게 눌러 전체 선택 → 복사<textarea id="bkOut" class="mono" readonly style="min-height:160px"></textarea></label></div></div>
@@ -1314,6 +1337,16 @@ document.addEventListener('click', async e => {
     }
     b.disabled = false; b.textContent = '가져오기'; return toast(`${n}일 가져왔어요`);
   }
+  if (act === 'bkNow') { const r = window.__autoBackup('manual'); toast(r === 'no-app' ? '앱에서만 돼요' : '백업했어요'); return render(); }
+  if (act === 'bkLoad') {
+    let txt = null; try { txt = MaemaeApp.readBackup(ds.name); } catch (e) {}
+    const p = txt && parseBackup(txt);
+    if (!p) return toast('백업을 읽지 못했어요');
+    if (ds.sure !== '1') { ds.sure = '1'; b.textContent = '한 번 더'; return toast(`${p.n}건 · 한 번 더 누르면 불러와요`); }
+    window.__autoBackup('manual');
+    const n = await restoreBackup(p); if (S.draft && !S.draft.dirty) loadDraft(S.draft.date);
+    render(); return toast(`${n}건 불러왔어요`);
+  }
   if (act === 'bkFile' || act === 'bkCopy') {
     const txt = backupText();
     if (act === 'bkCopy') {
@@ -1369,7 +1402,8 @@ async function load(){
   } catch (e) { toast('기본 기록 파일을 못 불러왔어요. 새로 쓰는 기록은 저장돼요.'); }
   const mc = ls.get('tj-macro', null); if (okMacro(mc)) S.macro = mc; // 지난번에 받은 시황 먼저
   loadLocal(); rebuild(); S.ready = true; loadDraft(today()); render(); connect();
-  try { window.MaemaeApp && MaemaeApp.ready && MaemaeApp.ready(APP_VERSION); } catch (e) {} // 앱: 화면이 떴다고 알림 (안 오면 앱이 기본 버전으로 되돌림)
+  try { window.MaemaeApp && MaemaeApp.ready && MaemaeApp.ready(APP_VERSION); } catch (e) {}
+  setTimeout(dailyBackup, 1500); // 앱: 화면이 떴다고 알림 (안 오면 앱이 기본 버전으로 되돌림)
   loadMacro().then(onMacro, () => {}); // 시황은 기다리지 않고 따로 받음
 }
 document.addEventListener('toggle', e => { if (e.target?.classList?.contains('mman')) S.mxOpen = e.target.open; }, true);
