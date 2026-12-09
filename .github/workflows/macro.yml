@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 설치
-        run: pip install requests beautifulsoup4 lxml pykrx
+        run: pip install requests beautifulsoup4 lxml
       - name: 수집
         env:
           IN_DATE: ${{ inputs.date }}

@@ -5,7 +5,7 @@
 - `app/` — 앱 화면 코드(자동 업데이트용). 개인 데이터는 앱 안의 `personal.js` 에만 있음
 - `macro/index.json` — 날짜별 장 시황(코스피·코스닥 지수, 투자자별 순매수, 장 유형, 3줄 요약)
 - `macro/latest.json` — 가장 최근 거래일
-- `scripts/collect.py` — 시황 수집기 (네이버 금융, 예비: pykrx)
+- `scripts/collect.py` — 시황 수집기 (네이버 증권 모바일)
 - `.github/workflows/macro.yml` — 평일 20:10 KST 자동 수집. Actions 탭 > "장 시황 수집" > Run workflow 로 수동 실행·과거 채우기 가능
 
 순매수 단위: 억원(+ 순매수 / − 순매도)

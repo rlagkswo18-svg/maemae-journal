@@ -49,89 +49,38 @@ def ymd(text):
     y = int(m.group(1)); y = y + 2000 if y < 100 else y
     return f"{y:04d}-{m.group(2)}-{m.group(3)}"
 
-# ---------- 지수 (일별) ----------
-def index_pages(code, max_pages=1):
-    """finance.naver.com 지수 일별 시세. 반환 {date: {close, chg, pct}}"""
+# ---------- 지수 (일별) : m.stock.naver.com ----------
+API = "https://m.stock.naver.com/api/index"
+S.headers.update({"Referer": "https://m.stock.naver.com/"})
+
+def index_days(code, since="9999-12-31", page_size=60, max_pages=40):
+    """{date: {close, chg, pct}} — since 날짜까지 거슬러 올라가며 수집"""
     out = {}
     for p in range(1, max_pages + 1):
-        r = get(f"https://finance.naver.com/sise/sise_index_day.naver?code={code}&page={p}")
+        r = get(f"{API}/{code}/price?pageSize={page_size}&page={p}")
         if not r: break
-        soup = BeautifulSoup(r.text, "lxml")
-        rows = 0
-        for tr in soup.select("table.type_1 tr"):
-            tds = tr.find_all("td")
-            if len(tds) < 4: continue
-            d = ymd(tds[0].get_text())
-            if not d: continue
-            close = num(tds[1].get_text()); chg = num(tds[2].get_text()); pct = num(tds[3].get_text())
-            if close is None: continue
-            if pct is not None and chg is not None and pct < 0 and chg > 0: chg = -chg
-            out[d] = {"close": close, "chg": chg, "pct": pct}; rows += 1
-        if rows == 0: break
-        time.sleep(0.25)
+        try: rows = r.json()
+        except Exception: break
+        if not rows: break
+        for x in rows:
+            d = (x.get("localTradedAt") or "")[:10]
+            close = num(x.get("closePrice"))
+            if not d or close is None: continue
+            out[d] = {"close": close, "chg": num(x.get("compareToPreviousClosePrice")), "pct": num(x.get("fluctuationsRatio"))}
+        if min(out) <= since: break
+        time.sleep(0.2)
     return out
 
-def index_mobile(code):
-    """m.stock.naver.com JSON (오늘 값). 실패하면 None"""
-    r = get(f"https://m.stock.naver.com/api/index/{code}/basic")
+# ---------- 투자자별 순매수 (억원) ----------
+def flow_day(code, date):
+    """{ind, for, inst} (억원, + 순매수). 그날 데이터가 아니면 None"""
+    r = get(f"{API}/{code}/trend?bizdate={date.replace('-', '')}")
     if not r: return None
     try: j = r.json()
     except Exception: return None
-    d = (j.get("localTradedAt") or "")[:10]
-    close = num(j.get("closePrice")); chg = num(j.get("compareToPreviousClosePrice")); pct = num(j.get("fluctuationsRatio"))
-    if not d or close is None: return None
-    return d, {"close": close, "chg": chg, "pct": pct}
-
-# ---------- 투자자별 순매수 (일별, 억원) ----------
-SOSOK = {"kospi": ["", "00"], "kosdaq": ["01"]}
-def investor_pages(market, bizdate, max_pages=1):
-    """investorDealTrendDay: 날짜 | 개인 | 외국인 | 기관계 | ... (억원). 반환 {date: {ind, for, inst}}"""
-    for sosok in SOSOK[market]:
-        out = {}
-        for p in range(1, max_pages + 1):
-            r = get(f"https://finance.naver.com/sise/investorDealTrendDay.naver?bizdate={bizdate}&sosok={sosok}&page={p}")
-            if not r: break
-            soup = BeautifulSoup(r.text, "lxml")
-            rows = 0
-            for tr in soup.select("table tr"):
-                tds = tr.find_all("td")
-                if len(tds) < 4: continue
-                d = ymd(tds[0].get_text())
-                if not d: continue
-                ind, frn, inst = num(tds[1].get_text()), num(tds[2].get_text()), num(tds[3].get_text())
-                if ind is None and frn is None: continue
-                out[d] = {"ind": ind, "for": frn, "inst": inst}; rows += 1
-            if rows == 0: break
-            time.sleep(0.25)
-        if out:
-            log(f"investor {market} sosok={sosok!r}: {len(out)} rows")
-            return out
-    return {}
-
-# ---------- pykrx 예비 ----------
-def pykrx_fill(start, end):
-    try:
-        from pykrx import stock
-    except Exception as e:
-        log("pykrx 없음", e); return {}
-    res = {}
-    s, e = start.replace("-", ""), end.replace("-", "")
-    for key, tick, mkt in (("kospi", "1001", "KOSPI"), ("kosdaq", "2001", "KOSDAQ")):
-        try:
-            df = stock.get_index_ohlcv(s, e, tick)
-            for idx, row in df.iterrows():
-                d = idx.strftime("%Y-%m-%d"); close = float(row["종가"])
-                pct = float(row["등락률"]) if "등락률" in row else None
-                res.setdefault(d, {})[key] = {"close": close, "chg": None, "pct": round(pct, 2) if pct is not None else None}
-        except Exception as ex: log("pykrx index fail", key, ex)
-        try:
-            df = stock.get_market_trading_value_by_date(s, e, mkt)
-            for idx, row in df.iterrows():
-                d = idx.strftime("%Y-%m-%d")
-                g = lambda c: round(float(row[c]) / 1e8) if c in row else None
-                res.setdefault(d, {}).setdefault("flow", {})[key] = {"ind": g("개인"), "for": g("외국인합계"), "inst": g("기관합계")}
-        except Exception as ex: log("pykrx flow fail", key, ex)
-    return res
+    if (j.get("bizdate") or "") != date.replace("-", ""): return None
+    v = {"ind": num(j.get("personalValue")), "for": num(j.get("foreignValue")), "inst": num(j.get("institutionalValue"))}
+    return v if any(x is not None for x in v.values()) else None
 
 # ---------- 분류·3줄 ----------
 TIPS = {"쌍끌이 상승": "주도주 추세 매매 유리", "코스닥 강세": "중소형·테마 단타 환경 좋음", "보합장": "개별 테마만, 비중 줄이기",
@@ -200,45 +149,30 @@ def merge(idx, d, kospi=None, kosdaq=None, flow=None, src="naver"):
 
 def run_day(date):
     idx = load_index()
-    bizdate = date.replace("-", "")
-    kp = index_pages("KOSPI", 1); kq = index_pages("KOSDAQ", 1)
+    kp = index_days("KOSPI", date, page_size=10, max_pages=1)
+    kq = index_days("KOSDAQ", date, page_size=10, max_pages=1)
     if date not in kp:
-        mk = index_mobile("KOSPI")
-        if mk and mk[0] == date: kp[date] = mk[1]
-    if date not in kq:
-        mq = index_mobile("KOSDAQ")
-        if mq and mq[0] == date: kq[date] = mq[1]
-    fk = investor_pages("kospi", bizdate, 1); fq = investor_pages("kosdaq", bizdate, 1)
-    log("kospi rows", sorted(kp)[-3:], "flow rows", sorted(fk)[-3:])
-    if date not in kp and date not in fk:
-        px = pykrx_fill(date, date).get(date)
-        if not px:
-            log(f"{date}: 데이터 없음(휴장일이거나 아직 미집계)"); return 2
-        merge(idx, date, px.get("kospi"), px.get("kosdaq"), px.get("flow"), src="pykrx")
-    else:
-        merge(idx, date, kp.get(date), kq.get(date), {"kospi": fk.get(date), "kosdaq": fq.get(date)})
+        log(f"{date}: 지수 데이터 없음(휴장일이거나 아직 미집계). 최근: {sorted(kp)[-2:]}"); return 2
+    flow = {"kospi": flow_day("KOSPI", date), "kosdaq": flow_day("KOSDAQ", date)}
+    merge(idx, date, kp.get(date), kq.get(date), flow)
     save(idx)
     print(json.dumps(idx["days"][date], ensure_ascii=False))
     return 0
 
 def run_backfill(start, end):
     idx = load_index()
-    d0 = dt.date.fromisoformat(start); d1 = dt.date.fromisoformat(end)
-    days = (d1 - d0).days
-    pages_idx = max(1, days // 6 + 4)      # 지수 페이지당 6거래일
-    pages_inv = max(1, days // 10 + 4)     # 투자자 페이지당 10거래일
-    kp = index_pages("KOSPI", pages_idx); kq = index_pages("KOSDAQ", pages_idx)
-    biz = end.replace("-", "")
-    fk = investor_pages("kospi", biz, pages_inv); fq = investor_pages("kosdaq", biz, pages_inv)
-    n = 0
-    for d in sorted(set(kp) | set(fk)):
-        if not (start <= d <= end): continue
-        merge(idx, d, kp.get(d), kq.get(d), {"kospi": fk.get(d), "kosdaq": fq.get(d)}); n += 1
-    if n == 0:
-        log("naver backfill 0 → pykrx 시도")
-        for d, v in pykrx_fill(start, end).items():
-            merge(idx, d, v.get("kospi"), v.get("kosdaq"), v.get("flow"), src="pykrx"); n += 1
-    save(idx); log(f"backfill {n} days"); return 0 if n else 2
+    kp = index_days("KOSPI", start); kq = index_days("KOSDAQ", start)
+    days = [d for d in sorted(kp) if start <= d <= end]
+    log(f"backfill {start}~{end}: {len(days)} 거래일")
+    for i, d in enumerate(days):
+        have = idx["days"].get(d, {}).get("flow", {})
+        flow = {}
+        for key, code in (("kospi", "KOSPI"), ("kosdaq", "KOSDAQ")):
+            flow[key] = have.get(key) or flow_day(code, d)
+            time.sleep(0.15)
+        merge(idx, d, kp.get(d), kq.get(d), flow)
+        if i % 50 == 0: log(i, d)
+    save(idx); return 0 if days else 2
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
