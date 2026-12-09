@@ -149,16 +149,20 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .r10 .tx{line-height:1.35}
 .r10 .tx b{font-size:20px;font-variant-numeric:tabular-nums}
 .r10 .tx span{display:block;font-size:12px;opacity:.75}
-.irow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) minmax(0,1.15fr) minmax(0,.55fr) 30px;gap:4px;align-items:center;margin-top:4px}
-.irow.ih{font-size:11.5px;color:var(--muted);margin-top:0}
+.irow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px 5px;align-items:center;margin-top:8px}
+.irow>:nth-child(1){grid-column:1/6;grid-row:1}.irow>:nth-child(5){grid-column:6/10;grid-row:1}.irow>:nth-child(6){grid-column:10/12;grid-row:1}.irow>:nth-child(7){grid-column:12/13;grid-row:1;justify-self:end}
+.irow>:nth-child(2){grid-column:1/5;grid-row:2}.irow>:nth-child(3){grid-column:5/9;grid-row:2}.irow>:nth-child(4){grid-column:9/13;grid-row:2}
+.irow.ih{font-size:11.5px;color:var(--muted);margin-top:0;gap:0 5px}.irow.ih>span{padding-left:2px}
+.tbl.r5 th{width:auto;font-size:11.5px}.tbl.r5 td,.tbl.r5 th{padding:7px 3px}.tbl.r5 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r5sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.r5sum b{color:var(--ink);font-variant-numeric:tabular-nums}.r5sum b.up{color:var(--up)}.r5sum b.dn{color:var(--down)}
 .isub{font-size:11.5px;color:var(--muted);padding:2px 2px 6px;line-height:1.45;font-variant-numeric:tabular-nums}
 .isub:empty{display:none}
 .oc{font-size:11px;padding:0 5px;border-radius:6px;margin-left:2px}.oc.w{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.oc.l{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}.oc.d{color:var(--muted);background:var(--soft)}
 .note input.fee{width:58px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel);color:var(--ink);font-size:12px;text-align:right}
 .cal .wl{font-size:10px;line-height:1.1;color:var(--muted);white-space:nowrap}.cal .wl .w{color:var(--up)}.cal .wl .l{color:var(--down)}
-.irow .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums}
-.irow .ix{border:0;background:none;color:var(--muted);font-size:20px;min-height:42px}
-@media (max-width:480px){.irow{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) minmax(0,1.1fr) minmax(0,.5fr) 24px;gap:3px}.irow .ii{font-size:14px;padding:7px 4px}}
+.irow .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-align:right}.irow .ii[data-ik=name]{text-align:left}
+.irow .ix{border:0;background:none;color:var(--muted);font-size:22px;min-height:42px;width:100%;padding:0}
+@media (max-width:400px){.irow .ii{font-size:14px;padding:7px 5px}}
 .jg{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:6px}.jg.g{background:var(--good-soft);color:var(--good)}.jg.b{background:var(--bad-soft);color:var(--up)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);line-height:1.7}
 .memo{--ln:light-dark(#eadf9a,#4b4520);background:light-dark(#fff8c5,#34301a);border:1px solid light-dark(#eee08c,#4b4520);border-radius:4px 4px 18px 4px;padding:10px 16px 14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(120,100,0,.10);
@@ -214,7 +218,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2015'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2050'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -734,7 +738,7 @@ VIEWS.home = () => {
   const ys = yearsOf(), all = yearsOf().map(Number), gap = [];
   for (let y = 2024; y <= Math.max(...all); y++) if (!all.includes(y)) gap.push(y);
   const allM = S.days.length ? monthsFrom('2024-01', S.days[0].d.slice(0, 7)) : [];
-  html = memoCard() + briefCard(false) + (allM.length ? `<div class="card"><h2>월별 흐름 <small>${allM[0].slice(0, 4)}~${allM.at(-1).slice(0, 4)} · 월 손익과 누적</small></h2>${flowChart(allM)}</div>` : '') + html;
+  html = memoCard() + recent5Card() + briefCard(false) + (allM.length ? `<div class="card"><h2>월별 흐름 <small>${allM[0].slice(0, 4)}~${allM.at(-1).slice(0, 4)} · 월 손익과 누적</small></h2>${flowChart(allM)}</div>` : '') + html;
   html += `<div class="row" style="margin:4px 2px 10px"><b style="font-size:17px">연도별 매매</b><span class="sp"></span><button class="btn" data-go="write-new" style="min-height:38px;padding:6px 12px">+ 오늘 기록</button></div>`;
   html += ys.map(y => {
     const ds = S.days.filter(d => d.d.startsWith(y)), p = sumP(ds);
@@ -747,6 +751,20 @@ VIEWS.home = () => {
   if (gap.length) html += `<div class="note" style="text-align:center">${gap.join('·')}년 기록은 아직 없어요. 더보기 > 복기 메모 가져오기로 넣을 수 있어요.</div>`;
   return {title: '매매일지', html, right: `<button class="ib" data-go="more" aria-label="더보기">⋯</button>`};
 };
+function recent5Card(){
+  const last = [...S.days].filter(d => d.pnl != null).sort((a, b) => b.d.localeCompare(a.d) || (b.updated || 0) - (a.updated || 0)).slice(0, 5);
+  if (!last.length) return '';
+  const lab = {w: '승', l: '패', d: '무'};
+  const rows = last.map(d => { const a = amtOf(d), r = retOf(d), o = outc(d);
+    return `<tr><td><div style="font-weight:600">${esc(d.n)}</div><div class="note">${md(d.d)}${d.bp && d.sp ? ` · ${won(d.bp)}→${won(d.sp)}` : ''}</div></td>
+      <td class="n">${a ? won(a) : '–'}</td>
+      <td class="n"><b class="${cls(d.pnl)}">${d.pnl > 0 ? '+' : ''}${won(d.pnl)}</b>${r != null ? `<div class="note">${r >= 0 ? '+' : ''}${r.toFixed(2)}%</div>` : ''}</td>
+      <td class="n"><b class="oc ${o}">${lab[o]}</b></td></tr>`; }).join('');
+  const amt = last.reduce((t, d) => t + (amtOf(d) || 0), 0), gain = last.reduce((t, d) => t + (d.pnl > 0 ? d.pnl : 0), 0), loss = last.reduce((t, d) => t + (d.pnl < 0 ? d.pnl : 0), 0), r = wld(last);
+  return `<div class="card"><h2>최근 매매 5개 <small>매매금액 · 손익</small></h2>
+    <table class="tbl r5"><tr><th>종목</th><th class="n">매매금액</th><th class="n">손익</th><th class="n"></th></tr>${rows}</table>
+    <div class="r5sum"><span>매매금액 <b>${won(amt)}</b></span><span>이득 <b class="up">+${won(gain)}</b></span><span>손실 <b class="dn">${won(loss)}</b></span><span>순손익 <b class="${cls(gain + loss)}">${gain + loss > 0 ? '+' : ''}${won(gain + loss)}</b></span><span>${r.w}승 ${r.l}패 ${r.d}무</span></div></div>`;
+}
 function recent10(){
   const last = [...S.days].sort((a, b) => a.d.localeCompare(b.d) || (a.updated || 0) - (b.updated || 0)).slice(-10);
   if (!last.length) return '';
@@ -980,7 +998,7 @@ function itemsHtml(){
 VIEWS.write = () => {
   if (!S.draft) loadDraft(today());
   const dd = S.draft;
-  return {title: '기록', html: preTradeCard(false) + calendarHtml() + `
+  return {title: '기록', html: preTradeCard(false) + calendarHtml() + recent5Card() + `
   <div class="card"><h2 style="margin-bottom:12px">${dd.date.slice(2).replace(/-/g, '.')} (${wd(dd.date)}) 기록</h2><div class="g2"><label class="f">날짜<input type="date" data-dk="date" value="${dd.date}"></label>
     <label class="f">당일 주도<input data-dk="lead" value="${esc(dd.lead)}" placeholder="반도체 — 삼성전기"></label></div>
     ${macroWriteBox(dd.date)}
