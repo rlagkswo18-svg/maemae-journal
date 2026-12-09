@@ -151,6 +151,11 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .r10 .tx span{display:block;font-size:12px;opacity:.75}
 .irow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) minmax(0,1.15fr) minmax(0,.55fr) 30px;gap:4px;align-items:center;margin-top:4px}
 .irow.ih{font-size:11.5px;color:var(--muted);margin-top:0}
+.isub{font-size:11.5px;color:var(--muted);padding:2px 2px 6px;line-height:1.45;font-variant-numeric:tabular-nums}
+.isub:empty{display:none}
+.oc{font-size:11px;padding:0 5px;border-radius:6px;margin-left:2px}.oc.w{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.oc.l{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}.oc.d{color:var(--muted);background:var(--soft)}
+.note input.fee{width:58px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel);color:var(--ink);font-size:12px;text-align:right}
+.cal .wl{font-size:10px;line-height:1.1;color:var(--muted);white-space:nowrap}.cal .wl .w{color:var(--up)}.cal .wl .l{color:var(--down)}
 .irow .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums}
 .irow .ix{border:0;background:none;color:var(--muted);font-size:20px;min-height:42px}
 @media (max-width:480px){.irow{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) minmax(0,1.1fr) minmax(0,.5fr) 24px;gap:3px}.irow .ii{font-size:14px;padding:7px 4px}}
@@ -209,7 +214,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2000'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2015'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -663,7 +668,7 @@ const retOf = d => { const a = amtOf(d); return a && d.pnl != null && (d.amt || 
 const priceTxt = d => d.bp ? `${won(d.bp)} → ${d.sp ? won(d.sp) : '?'}` : '';
 const eok = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : Math.round(v / 1e4).toLocaleString('ko-KR') + '만';
 const tradesOf = ds => ds.reduce((a, d) => a + (entryCount(d) || 1), 0);
-const DRAW_PCT = 0.4; // 무: 수익률 ±0.4% 이내
+const DRAW_PCT = 0.4; // 승·패·무: 순수익률(수수료·세금 뺀 뒤, 진입금액 대비) 0% 이상 승 / 0~-0.4% 무 / -0.4% 초과 손실 패
 function rOf(x){ // 수익률(%)
   if (x.ret != null) return x.ret;
   const a = x.amt ?? (x.bp && x.qty ? x.bp * x.qty : null);
@@ -673,7 +678,7 @@ function rOf(x){ // 수익률(%)
   if (m && x.pnl != null) return x.pnl / m * 100;
   return null;
 }
-function outc(x){ const r = rOf(x); if (r != null) return r > DRAW_PCT ? 'w' : r < -DRAW_PCT ? 'l' : 'd'; const p = x.pnl || 0; return p >= 10000 ? 'w' : p <= -10000 ? 'l' : 'd'; }
+function outc(x){ const r = rOf(x); if (r != null) return r >= 0 ? 'w' : r >= -DRAW_PCT ? 'd' : 'l'; const p = x.pnl || 0; return p >= 0 ? 'w' : p > -10000 ? 'd' : 'l'; }
 const isW = x => outc(x) === 'w';
 function wld(ds){ let w = 0, l = 0, d = 0; for (const x of ds) { const o = outc(x); if (o === 'w') w++; else if (o === 'l') l++; else d++; } return {w, l, d}; }
 const rec = ds => { const r = wld(ds); return `${r.w}승 ${r.l}패 ${r.d}무`; };
@@ -874,7 +879,7 @@ const AVOID = [
 ];
 function setupStat(it){
   const xs = (it.src === 'days' ? coreF(S.days) : coreE(S.st.entries)).filter(it.f), rs = xs.map(rOf).filter(r => r != null);
-  const w = rs.filter(r => r > DRAW_PCT), l = rs.filter(r => r < -DRAW_PCT);
+  const w = rs.filter(r => r >= 0), l = rs.filter(r => r < -DRAW_PCT);
   const aw = w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0, al = l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
   return {n: rs.length, win: w.length / ((w.length + l.length) || 1), aw, al, rr: al ? aw / -al : null, ev: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0, pnl: sumP(xs)};
 }
@@ -896,7 +901,7 @@ function calendarHtml(){
       const dt = addD(cur, i);
       if (dt.slice(0, 7) !== m) { cells += '<button class="out" tabindex="-1"></button>'; continue; }
       const x = S.byDate.get(dt) || [], p = sumP(x), j = S.journals.has(dt);
-      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${x.length ? `<b class="${cls(p)}">${man(p).replace('만', '')}${Math.abs(p) >= 10000 ? '만' : ''}</b><span style="font-size:10.5px;color:var(--muted)">${tradesOf(x)}회</span>` : ''}${j ? '<i></i>' : ''}</button>`;
+      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${x.length ? (() => { const r = wld(x); return `<b class="${cls(p)}">${man(p).replace('만', '')}${Math.abs(p) >= 10000 ? '만' : ''}</b><span class="wl">${r.w ? `<span class="w">${r.w}승</span>` : ''}${r.l ? `<span class="l">${r.w ? ' ' : ''}${r.l}패</span>` : ''}${r.d ? `${r.w || r.l ? ' ' : ''}${r.d}무` : ''}</span><span class="wl">${tradesOf(x)}회</span>`; })() : ''}${j ? '<i></i>' : ''}</button>`;
     }
     cur = addD(cur, 7);
   }
@@ -918,8 +923,46 @@ function loadDraft(date){
   if (!S.draft.mx || typeof S.draft.mx !== 'object' || Array.isArray(S.draft.mx)) S.draft.mx = mx;
 }
 const blankItem = () => ({id: null, name: '', bp: '', sp: '', qty: '', pnl: '', cnt: ''});
+/* 숫자 칸 천 단위 쉼표: 1000000 → 1,000,000 (입력 중에도) */
+const NUM_KEYS = ['bp', 'sp', 'qty', 'pnl'];
+const commify = v => {
+  const s = String(v ?? '').replace(/[,\s]/g, '').replace(/−/g, '-');
+  const m = s.match(/^(-?)(\d*)(\.\d*)?$/);
+  if (!m) return String(v ?? '');
+  return m[1] + (m[2] ? Number(m[2]).toLocaleString('en-US') : '') + (m[3] || '');
+};
+function fmtInput(t){
+  const old = t.value, pos = t.selectionStart ?? old.length;
+  const keep = old.slice(0, pos).replace(/[^\d.-]/g, '').length; // 커서 앞 숫자 개수
+  const nv = commify(old);
+  if (nv === old) return;
+  t.value = nv;
+  let n = 0, p = 0;
+  while (p < nv.length && n < keep) { if (/[\d.-]/.test(nv[p])) n++; p++; }
+  try { t.setSelectionRange(p, p); } catch (e) {}
+}
 const numv = v => { const x = parseFloat(String(v ?? '').replace(/[,%억원\s]/g, '')); return isNaN(x) ? null : x; };
-const autoP = it => { const bp = numv(it.bp), sp = numv(it.sp), q = numv(it.qty); return bp && sp && q ? Math.round((sp - bp) * q - sp * q * FEE) : null; };
+/* 수수료·세금: 수수료율은 매수·매도 각각(기본 0.015%, 더보기 아님 — 기록 화면에서 바꿈), 거래세는 매도금액 기준 연도별 */
+const taxRateFor = d => (d || '') < '2025-01-01' ? 0.18 : (d || '') < '2026-01-01' ? 0.15 : 0.20; // %
+const feeRate = () => { try { const v = parseFloat(localStorage.getItem('tj-fee-rate')); return isNaN(v) ? 0.015 : v; } catch (e) { return 0.015; } }; // %
+const taxRate = d => { try { const v = parseFloat(localStorage.getItem('tj-tax-rate')); return isNaN(v) ? taxRateFor(d) : v; } catch (e) { return taxRateFor(d); } };
+function costOf(it, date){
+  const bp = numv(it.bp), sp = numv(it.sp), q = numv(it.qty);
+  if (!bp || !sp || !q) return null;
+  const buy = bp * q, sell = sp * q, fr = feeRate() / 100, tr = taxRate(date) / 100;
+  const cut = (x, u) => Math.floor(Math.round(x * 1000) / 1000 / u) * u; // 부동소수 오차 막고 절사
+  const fee = cut(buy * fr, 10) + cut(sell * fr, 10); // 10원 미만 절사(키움 기준)
+  const tax = cut(sell * tr, 1);
+  const net = sell - buy - fee - tax;
+  return {buy, sell, fee, tax, net, gross: sell - buy, r: net / buy * 100};
+}
+const autoP = it => { const c = costOf(it, S.draft?.date); return c ? c.net : null; };
+function costLine(it){
+  const c = costOf(it, S.draft?.date);
+  if (!c) return '';
+  const o = outc({pnl: numv(it.pnl) ?? c.net, amt: c.buy}), lab = {w: '승', l: '패', d: '무'}[o];
+  return `매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${cls(c.net)}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
+}
 const pnlIt = it => numv(it.pnl) ?? autoP(it);
 function sumHtml(){
   const its = S.draft.items.filter(it => it.name.trim());
@@ -928,10 +971,11 @@ function sumHtml(){
   return `<b>${its.length}종목 · 매매 ${c}회${amt ? ` · 총 매수금액 ${eok(amt)}` : ''}</b><span class="sp"></span><span>실현손익 합계 <b class="num ${cls(p)}" style="font-size:17px">${won(p)}원</b></span>`;
 }
 function itemsHtml(){
-  const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(v ?? '')}" placeholder="${ph}">`;
+  const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(v) : (v ?? ''))}" placeholder="${ph}">`;
   return `<div class="irow ih"><span>종목</span><span>매수가</span><span>매도가</span><span>수량</span><span>실현손익</span><span>횟수</span><span></span></div>` +
-    S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button></div>`; }).join('') +
-    `<button class="btn wide" style="margin-top:8px" data-act="addItem">+ 종목 추가</button>`;
+    S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button></div><div class="isub" data-sub="${i}">${costLine(it)}</div>`; }).join('') +
+    `<button class="btn wide" style="margin-top:8px" data-act="addItem">+ 종목 추가</button>
+    <div class="note" style="margin-top:8px">수수료율 매수·매도 각 <input class="fee" data-fee="fee" inputmode="decimal" value="${feeRate()}">% · 거래세 <input class="fee" data-fee="tax" inputmode="decimal" value="${taxRate(S.draft?.date)}">% (매도금액) · 순손익 0% 이상 승, -0.4%까지 무, 그 밑은 패</div>`;
 }
 VIEWS.write = () => {
   if (!S.draft) loadDraft(today());
@@ -1075,7 +1119,7 @@ VIEWS.sub = ({k}) => {
 메모 표기
 "한미 2.0 2.0 1.0 021" = 비중 2.0·2.0·1.0으로 3번 진입, 익절 0 / 본절 2 / 손절 1
 본절에는 약익·약손이 섞여 있어요. 비중 1.0 = 1천만원.
-승·패·무는 수익률 기준: +0.4% 넘으면 승, -0.4% 밑이면 패, 그 사이는 무. 수익률은 실현손익 ÷ 총 매수금액(없으면 매수가·매도가에서 수수료 0.25%를 뺀 값)으로 계산해요.
+승·패·무는 진입금액(총 매수금액) 대비 순수익률 기준: 수수료·세금을 뺀 뒤 0% 이상이면 승, 0~-0.4% 손실은 무(본절), -0.4%보다 크게 잃으면 패. 순수익률은 실현손익 ÷ 총 매수금액(없으면 매수가·매도가에서 수수료·세금을 뺀 값)으로 계산해요.
 
 진단 기준
 좋았던 점·문제점은 내 기록에서 승률·손익 차이가 크게 난 조건이에요. 예) 당일 고가권(상위 20%) 매수, 시가 회복 전 진입, 같은 종목 2번 진입, 비주도주.
@@ -1261,7 +1305,8 @@ document.addEventListener('input', e => {
     S.draft[ds.dk] = t.value; keepDraft();
     return;
   }
-  if (ds.ik) { const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
+  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) fmtInput(t); const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
 });
 
 /* ================= 시작 ================= */
