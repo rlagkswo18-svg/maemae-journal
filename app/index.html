@@ -218,7 +218,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2050'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2100'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -662,7 +662,19 @@ function render(){
   $('#title').textContent = out.title; $('#back').hidden = S.stacks[S.tab].length < 2;
   $('#topR').innerHTML = out.right || ''; $('#view').innerHTML = out.html;
   if (out.after) out.after();
+  fitNums();
 }
+/* 숫자 칸 규칙: 칸은 1억(100,000,000)까지 기본 글자 크기로 들어가게 잡고,
+   그래도 넘치는 값은 글자를 줄여(최소 11px) 항상 숫자 전체가 보이게 한다 */
+const FIT_MIN = 11;
+function fitInput(el){
+  if (!el || !el.isConnected) return;
+  el.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(el).fontSize) || 15;
+  let f = base;
+  while (el.scrollWidth > el.clientWidth + 1 && f > FIT_MIN) { f -= 0.5; el.style.fontSize = f + 'px'; }
+}
+function fitNums(root){ (root || document).querySelectorAll('input.ii[inputmode=numeric], input[data-fit]').forEach(fitInput); }
 const yearsOf = () => [...new Set(S.days.map(d => d.d.slice(0, 4)))].sort().reverse();
 const sumP = ds => ds.reduce((a, d) => a + (d.pnl || 0), 0);
 const FEE = 0.0025; // 수수료+세금 어림 (매도금액 기준 0.25%)
@@ -1239,8 +1251,8 @@ document.addEventListener('click', async e => {
     finally { b.disabled = false; }
     return;
   }
-  if (act === 'addItem') { S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); keepDraft(); const ins = document.querySelectorAll('[data-ik=name]'); ins[ins.length - 1]?.focus(); return; }
-  if (act === 'delItem') { S.draft.items.splice(+ds.i, 1); if (!S.draft.items.length) S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (act === 'addItem') { S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); keepDraft(); const ins = document.querySelectorAll('[data-ik=name]'); ins[ins.length - 1]?.focus(); return; }
+  if (act === 'delItem') { S.draft.items.splice(+ds.i, 1); if (!S.draft.items.length) S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
   if (act === 'save') return saveDraft(b);
   if (act === 'reload') { ls.del('tj-draft'); loadDraft(S.draft.date); return render(); }
   if (act === 'loadDate') { loadDraft(ds.d); S.calM = ds.d.slice(0, 7); render(); return; }
@@ -1324,7 +1336,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
-  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) fmtInput(t); const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
 });
 
 /* ================= 시작 ================= */
