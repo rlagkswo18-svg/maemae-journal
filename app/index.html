@@ -155,6 +155,10 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .irow.ih{font-size:11.5px;color:var(--muted);margin-top:0;gap:0 5px}.irow.ih>span{padding-left:2px}
 .tbl.r5 th{width:auto;font-size:11.5px}.tbl.r5 td,.tbl.r5 th{padding:7px 3px}.tbl.r5 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .r5sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.r5sum b{color:var(--ink);font-variant-numeric:tabular-nums}.r5sum b.up{color:var(--up)}.r5sum b.dn{color:var(--down)}
+.rrow{align-items:flex-start}.rrow .rbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.rmv{display:flex;flex-direction:column;gap:2px;margin-left:6px}.rmv button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;width:30px;height:24px;font-size:11px;line-height:1;padding:0}.rmv button:disabled{opacity:.3}
+.rst{color:var(--muted);font-size:12px}
+.rcard{display:flex;align-items:flex-start;gap:6px}.rcard .rbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
 .isub{font-size:11.5px;color:var(--muted);padding:2px 2px 6px;line-height:1.45;font-variant-numeric:tabular-nums}
 .isub:empty{display:none}
 .oc{font-size:11px;padding:0 5px;border-radius:6px;margin-left:2px}.oc.w{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.oc.l{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}.oc.d{color:var(--good);background:var(--good-soft)}
@@ -227,7 +231,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2140'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2200'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -821,15 +825,59 @@ function recent10(){
 }
 /* 매매일지 브리핑: 개인 데이터(personal.js의 window.TJ_BRIEF)에서 읽어요. 없으면 카드를 안 그려요 */
 const BRIEF = window.TJ_BRIEF && typeof window.TJ_BRIEF === 'object' ? window.TJ_BRIEF : null;
+/* ===== 규칙 탭: 지킬 규칙 글은 내가 고치고(순서도), 숫자는 기록에서 자동 계산 =====
+   고친 글·순서는 meta 'rulesEdit' = {order:{fix:[id…]}, text:{id:{t, r, d}}} 에 저장(백업에 포함) */
+const RG = {fix: '고쳐야 할 큰 3가지', keep: '가져가야 할 3가지', entry: '진입 타이밍 3가지', best: '손익비 좋은 진입 3가지', avoid: '피할 것'};
+const ruleEdits = () => { const e = S.db.meta.get('rulesEdit'); return {order: {...(e?.order || {})}, text: {...(e?.text || {})}}; };
+function ruleBase(g){
+  if (g === 'fix' || g === 'keep' || g === 'entry') {
+    const a = BRIEF && Array.isArray(BRIEF[g]) ? BRIEF[g].filter(Array.isArray) : [];
+    return a.map((x, i) => ({id: g + (i + 1), t: x[0] || '', r: g === 'entry' ? '' : (x[2] || ''), d: g === 'entry' ? (x[1] || '') : ''}));
+  }
+  return (g === 'best' ? BEST : AVOID).map((x, i) => ({id: g + (i + 1), t: x.t, d: x.d || '', r: '', setup: x}));
+}
+function ruleList(g){
+  const E = ruleEdits(), base = ruleBase(g), by = new Map(base.map(x => [x.id, x]));
+  const ord = (E.order[g] || []).filter(id => by.has(id)); for (const x of base) if (!ord.includes(x.id)) ord.push(x.id);
+  return ord.map(id => ({...by.get(id), ...(E.text[id] || {}), g}));
+}
+const inT = (e, a, b) => (e.t || '') >= a && (e.t || '') < b;
+const avgP = xs => xs.length ? sumP(xs) / xs.length : 0;
+function stTxt(lab, xs){
+  if (!xs.length) return `${lab}: 기록 없음`;
+  const r = wld(xs), p = sumP(xs);
+  return `${lab} ${xs.length}건 · <span class="up">${r.w}승</span> <span class="gd">${r.d}무</span> <span class="dn">${r.l}패</span> · 승률 ${pct(r.w, r.w + r.l)} · 합계 <span class="${cls(p)}">${man(p)}</span>`;
+}
+const RSTAT = {
+  fix1: () => [stTxt('당일 고가권(상위 20%) 매수', S.days.filter(d => d.pos != null && d.pos >= 0.8)), stTxt('고점 1% 이내 진입', S.st.entries.filter(e => e.su === '고점 바로 아래(-1% 이내) 진입'))],
+  fix2: () => { const a = S.days.filter(d => (entryCount(d) || 0) >= 2), b = S.days.filter(d => entryCount(d) === 1); return [`같은 종목 2번 이상 들어간 날 ${a.length}건 · 건당 <span class="${cls(avgP(a))}">${man(avgP(a))}</span>`, `1번만 들어간 날 ${b.length}건 · 건당 <span class="${cls(avgP(b))}">${man(avgP(b))}</span>`]; },
+  fix3: () => { const rs = S.days.map(rOf).filter(r => r != null), w = rs.filter(r => r >= 0), l = rs.filter(r => r < -DRAW_PCT), aw = w.length ? w.reduce((x, y) => x + y, 0) / w.length : 0, al = l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0;
+    return [`평균 익절 <span class="up">+${aw.toFixed(2)}%</span> · 평균 손절 <span class="dn">${al.toFixed(2)}%</span> · 손익비 ${al ? (aw / -al).toFixed(2) : '–'} (${rs.length}건)`]; },
+  keep1: () => { const ds = new Set([...S.journals.values()].filter(j => /락업/.test([j.body, j.mood, j.lead, j.rule].join(' '))).map(j => j.d)); return [stTxt(`복기에 "락업" 쓴 날(${ds.size}일)`, S.days.filter(d => ds.has(d.d)))]; },
+  keep2: () => [stTxt('09:00~09:15 돌파 후 지지 확인 진입', S.st.entries.filter(e => e.wick === '돌파 후 지지 확인' && inT(e, '09:00', '09:15')))],
+  keep3: () => [stTxt('비중 1.8 이상', S.days.filter(d => (maxSize(d) || 0) >= 1.8)), stTxt('비중 1.0', S.days.filter(d => maxSize(d) === 1))],
+  entry1: () => [stTxt('09:00~09:15 지지 확인 진입', S.st.entries.filter(e => e.wick === '돌파 후 지지 확인' && inT(e, '09:00', '09:15')))],
+  entry2: () => [stTxt('09:00~09:30 흔들린 뒤 진입', S.st.entries.filter(e => e.wick === '돌파 후 흔들린 뒤' && inT(e, '09:00', '09:30')))],
+  entry3: () => [stTxt('VI 전 진입', S.st.entries.filter(e => e.vi === 'VI 전')), stTxt('VI 직후 5분 안', S.st.entries.filter(e => e.vi === '1차VI 후 5분 내'))]
+};
+function ruleStats(x){
+  if (x.setup) { const s = setupStat(x.setup); return [`${s.n}건 · 승률 ${Math.round(s.win * 100)}% · 손익비 ${s.rr != null ? s.rr.toFixed(2) : '–'} (평균 +${s.aw.toFixed(2)}% / ${s.al.toFixed(2)}%) · 건당 <span class="${cls(s.ev)}">${s.ev > 0 ? '+' : ''}${s.ev.toFixed(2)}%</span> · 합계 <span class="${cls(s.pnl)}">${man(s.pnl)}</span>`]; }
+  try { return RSTAT[x.id] ? RSTAT[x.id]() : []; } catch (e) { return []; }
+}
+function ruleRow(x, i, n, kind){
+  const st = ruleStats(x);
+  return `<div class="li rrow"><span class="dot ${kind}">${kind === 'b' && x.g === 'avoid' ? '×' : i + 1}</span>
+    <button class="rbody" data-go="ritem" data-g="${x.g}" data-id="${x.id}"><div class="t"><b>${esc(x.t)}</b></div>${x.d ? `<div class="s" style="color:var(--ink)">${esc(x.d)}</div>` : ''}${x.r ? `<div class="s" style="color:var(--ink)"><b>→ ${esc(x.r)}</b></div>` : ''}${st.map(t => `<div class="s rst">${t}</div>`).join('')}</button>
+    <span class="rmv"><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="1" ${i < n - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></span></div>`;
+}
+const ruleGroup = (g, kind) => { const xs = ruleList(g); return !xs.length ? '' : `<div style="margin-top:12px;font-weight:700;font-size:14px">${RG[g]}</div>` + xs.map((x, i) => ruleRow(x, i, xs.length, kind)).join(''); };
 function briefCard(open){
   if (!BRIEF) return '';
-  const arr = a => Array.isArray(a) ? a.filter(Array.isArray) : [];
-  const blk = (a, kind, title) => !a.length ? '' : `<div style="margin-top:12px;font-weight:700;font-size:14px">${title}</div>` + a.map((x, i) => `<div class="li"><span class="dot ${kind}">${i + 1}</span><div><div class="t"><b>${esc(x[0])}</b></div><div class="s" style="color:var(--ink)">${esc(x[1])}</div>${x[2] ? `<div class="s"><b>→ ${esc(x[2])}</b></div>` : ''}</div></div>`).join('');
-  const body = blk(arr(BRIEF.fix), 'b', '고쳐야 할 큰 3가지') + blk(arr(BRIEF.keep), 'g', '가져가야 할 3가지') + blk(arr(BRIEF.entry).map(x => [x[0], x[1]]), 'g', '진입 타이밍 3가지');
+  const body = ruleGroup('fix', 'b') + ruleGroup('keep', 'g') + ruleGroup('entry', 'g');
   if (!body) return '';
-  return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">매매일지 브리핑 ${BRIEF.sub ? `<span class="note">${esc(BRIEF.sub)}</span>` : ''}</summary>
+  return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">매매일지 브리핑 <span class="note">글은 눌러서 고치기 · ▲▼ 순서</span></summary>
     ${body}
-    ${BRIEF.foot ? `<div class="note" style="margin-top:8px">${esc(BRIEF.foot)}</div>` : ''}</details>`;
+    <div class="note" style="margin-top:8px">숫자는 내 기록 ${S.days.length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패). 기록이 쌓이면 바로 바뀌어요.</div></details>`;
 }
 function memoCard(){
   const tabs = memoYears(), y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
@@ -948,12 +996,9 @@ function setupStat(it){
   return {n: rs.length, win: w.length / ((w.length + l.length) || 1), aw, al, rr: al ? aw / -al : null, ev: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0, pnl: sumP(xs)};
 }
 function preTradeCard(open){
-  const line = (it, kind, i) => { const s = setupStat(it); return `<div class="li"><span class="dot ${kind}">${kind === 'g' ? i + 1 : '×'}</span><div><div class="t"><b>${esc(it.t)}</b></div>${it.d ? `<div class="s" style="color:var(--ink)">${esc(it.d)}</div>` : ''}
-    <div class="s">${s.n}건 · 승률 ${Math.round(s.win * 100)}% · 손익비 ${s.rr != null ? s.rr.toFixed(2) : '–'} (평균 +${s.aw.toFixed(2)}% / ${s.al.toFixed(2)}%) · 건당 <span class="${cls(s.ev)}">${s.ev > 0 ? '+' : ''}${s.ev.toFixed(2)}%</span> · 합계 <span class="${cls(s.pnl)}">${man(s.pnl)}</span></div></div></div>`; };
   return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">장 시작 전에 볼 것 <span class="note">${S.core ? '핵심 매매(월 손익 5% 이상)' : '전체 매매'} 기준 손익비</span></summary>
-    <div style="margin-top:10px;font-weight:700;font-size:13.5px">손익비 좋은 진입 3가지</div>${BEST.map((it, i) => line(it, 'g', i)).join('')}
-    <div style="margin-top:12px;font-weight:700;font-size:13.5px">피할 것</div>${AVOID.map((it, i) => line(it, 'b', i)).join('')}
-    <div class="note" style="margin-top:8px">저가권·고가권은 그날 최저가~최고가 중 어디서 샀는지(장 마감 후 값)예요. 기록이 쌓이면 숫자가 다시 계산돼요.</div></details>`;
+    ${ruleGroup('best', 'g')}${ruleGroup('avoid', 'b')}
+    <div class="note" style="margin-top:8px">글은 눌러서 고치고 ▲▼로 순서를 바꿔요. 숫자는 기록에서 자동 계산돼요. 저가권·고가권은 그날 최저가~최고가 중 어디서 샀는지(장 마감 후 값)예요.</div></details>`;
 }
 function calendarHtml(){
   const m = S.calM || S.draft.date.slice(0, 7), [y, mo] = m.split('-').map(Number);
@@ -1152,11 +1197,24 @@ VIEWS.ana = () => {
 /* ---------- 규칙 ---------- */
 VIEWS.rules = () => ({title: '내 규칙', right: `<button class="ib" data-act="newRule" aria-label="새 규칙"><svg class="ic"><use href="#i-plus"/></svg></button>`,
   html: briefCard(true) + preTradeCard(false) + `<div class="note" style="margin:0 2px 10px">장 전에 읽고, 기록 화면에서 지켰는지 체크해요. 누르면 고칠 수 있어요.</div>` +
-  S.rules.map(r => `<button class="card tap" data-go="rule" data-id="${esc(r.id)}"><h2>${esc(r.t)}</h2><div class="body" style="font-size:14px">${esc(r.b)}</div></button>`).join('') +
+  S.rules.map((r, i) => `<div class="card rcard"><button class="tap rbody" data-go="rule" data-id="${esc(r.id)}"><h2>${esc(r.t)}</h2><div class="body" style="font-size:14px">${esc(r.b)}</div></button><span class="rmv"><button data-act="myMove" data-id="${esc(r.id)}" data-dir="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-act="myMove" data-id="${esc(r.id)}" data-dir="1" ${i < S.rules.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></span></div>`).join('') +
   `<div class="card"><h2>최근 정한 '내일 규칙'</h2>${[...S.journals.values()].filter(j => j.rule).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 10).map(j => `<div class="li"><div><div class="s">${j.d}</div><div class="t">${esc(j.rule)}</div></div></div>`).join('') || '<div class="note">기록 화면 맨 아래 "내일 지킬 규칙"에 쓰면 여기 모여요.</div>'}</div>`});
 VIEWS.rule = ({id}) => { const r = S.rules.find(x => x.id === id) || {id, t: '', b: ''};
   return {title: '규칙 고치기', html: `<div class="card"><label class="f">제목<input id="rT" value="${esc(r.t)}"></label><label class="f" style="margin-top:10px">내용<textarea id="rB" style="min-height:280px">${esc(r.b)}</textarea></label>
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="saveRule" data-id="${esc(id)}">저장</button><span class="sp"></span><button class="btn danger" data-act="delRule" data-id="${esc(id)}">삭제</button></div></div>`}; };
+
+VIEWS.ritem = ({g, id}) => {
+  const x = ruleList(g).find(y => y.id === id) || {id, g, t: '', r: '', d: ''};
+  const base = ruleBase(g).find(y => y.id === id) || {};
+  const changed = !!ruleEdits().text[id];
+  const st = ruleStats(x);
+  return {title: '규칙 고치기', html: `<div class="card"><div class="note" style="margin-bottom:8px">${RG[g] || ''}</div>
+    <label class="f">제목<input id="riT" value="${esc(x.t)}"></label>
+    ${g === 'fix' || g === 'keep' ? `<label class="f" style="margin-top:10px">지킬 규칙 (→ 한 줄)<textarea id="riR" style="min-height:90px">${esc(x.r)}</textarea></label>` : `<label class="f" style="margin-top:10px">설명<textarea id="riD" style="min-height:110px">${esc(x.d)}</textarea></label>`}
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-act="riSave" data-g="${g}" data-id="${id}">저장</button><span class="sp"></span>${changed ? `<button class="btn" data-act="riReset" data-g="${g}" data-id="${id}">처음 글로 되돌리기</button>` : ''}</div></div>
+    <div class="card"><h2>자동 통계 <small>고칠 수 없어요 · 기록에서 계산</small></h2>${st.length ? st.map(t => `<div class="s rst" style="margin-top:4px">${t}</div>`).join('') : '<div class="note">이 항목은 통계가 없어요</div>'}</div>
+    ${changed ? `<div class="note" style="margin:0 4px">처음 글: ${esc(base.t || '')}${base.r ? ' → ' + esc(base.r) : ''}</div>` : ''}`};
+};
 
 /* ---------- 더보기 ---------- */
 VIEWS.more = () => ({title: '더보기', html: `<div class="card">${[['table', '표 붙여넣기 (엑셀)', '체결·지표 데이터를 표째로 붙여넣어 한 번에 등록'], ['import', '복기 메모 가져오기', '월별 txt를 붙여넣어 일지로 등록 (지난 메모 등)'], ['alias', '줄임말 사전', '한미 = 한미반도체 같은 줄임말'], ['export', '내보내기', '종목·일, 일지를 CSV로'], ['backup', '백업', '백업 파일 내보내기 · 백업 불러오기 (이 폰에 저장한 기록)'], ['about', '데이터 안내', '기본 데이터와 진단 기준']]
@@ -1270,7 +1328,7 @@ document.addEventListener('click', async e => {
   if (ds.memo) { S.memoY = ds.memo; return render(); }
   if (ds.go) {
     if (ds.go === 'write-new' || ds.go === 'write-date') { ls.del('tj-draft'); loadDraft(ds.d || today()); S.calM = (ds.d || today()).slice(0, 7); return setTab('write'); }
-    return go({v: ds.go, y: ds.y, m: ds.m, d: ds.d, id: ds.id, k: ds.k, w: ds.w});
+    return go({v: ds.go, y: ds.y, m: ds.m, d: ds.d, id: ds.id, k: ds.k, w: ds.w, g: ds.g});
   }
   if (ds.daytag) return b.classList.toggle('on');
   const act = ds.act; if (!act) return;
@@ -1306,6 +1364,10 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'saveWeek') { if (await put('weeks', ds.w, {w: ds.w, body: $('#wNote').value, updated: Date.now()})) toast('주간 정리를 저장했어요'); return; }
+  if (act === 'rMove') { const E = ruleEdits(), ids = ruleList(ds.g).map(x => x.id), i = ids.indexOf(ds.id), j = i + (+ds.dir); if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; E.order[ds.g] = ids; if (await put('meta', 'rulesEdit', E)) render(); return; }
+  if (act === 'riSave') { const E = ruleEdits(), t = $('#riT').value.trim(), cur = {}; if (t) cur.t = t; if ($('#riR')) cur.r = $('#riR').value.trim(); if ($('#riD')) cur.d = $('#riD').value.trim(); E.text[ds.id] = cur; if (await put('meta', 'rulesEdit', E)) { toast('저장했어요'); back(); } return; }
+  if (act === 'riReset') { const E = ruleEdits(); delete E.text[ds.id]; if (await put('meta', 'rulesEdit', E)) { toast('처음 글로 되돌렸어요'); back(); } return; }
+  if (act === 'myMove') { const rs = S.rules.map(r => r.id), i = rs.indexOf(ds.id), j = i + (+ds.dir); if (i < 0 || j < 0 || j >= rs.length) return; [rs[i], rs[j]] = [rs[j], rs[i]]; let ok = true; for (let k = 0; k < rs.length; k++) { const r = S.rules.find(x => x.id === rs[k]); if (r && r.o !== k + 1) ok = (await put('rules', r.id, {...r, o: k + 1})) && ok; } if (ok) render(); return; }
   if (act === 'newRule') { const id = 'r-' + Date.now().toString(36); return go({v: 'rule', id}); }
   if (act === 'saveRule') { const r = S.rules.find(x => x.id === ds.id) || {id: ds.id, o: S.rules.length + 1}; if (await put('rules', ds.id, {...r, t: $('#rT').value.trim() || '제목 없음', b: $('#rB').value})) { toast('저장했어요'); back(); } return; }
   if (act === 'delRule') { if (ds.sure !== '1') { ds.sure = '1'; b.textContent = '한 번 더 누르면 삭제'; return; } if (await put('rules', ds.id, {deleted: true})) { toast('삭제했어요'); back(); } return; }
