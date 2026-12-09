@@ -14,6 +14,9 @@ on:
       backfill_end:
         description: "과거 채우기 종료일 (YYYY-MM-DD)"
         required: false
+      probe:
+        description: "데이터 주소 점검만 (1이면)"
+        required: false
 
 permissions:
   contents: write
@@ -37,7 +40,9 @@ jobs:
           IN_DATE: ${{ inputs.date }}
           BF_START: ${{ inputs.backfill_start }}
           BF_END: ${{ inputs.backfill_end }}
+          PROBE: ${{ inputs.probe }}
         run: |
+          if [ "$PROBE" = "1" ]; then python scripts/probe.py; exit 0; fi
           if [ -n "$BF_START" ] && [ -n "$BF_END" ]; then
             python scripts/collect.py --backfill "$BF_START" "$BF_END"
           elif [ -n "$IN_DATE" ]; then
