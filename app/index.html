@@ -227,7 +227,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2120'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2125'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -757,8 +757,8 @@ VIEWS.home = () => {
     return {title: '매매일지', html: html + `<div class="card"><h2>검색 결과 <small>${ds.length >= 80 ? '80건까지' : ds.length + '건'}</small></h2>${ds.map(d => dayRow(d).replace('<div class="t">', `<div class="t"><span class="muted num">${d.d.slice(2)}</span> `)).join('') || '<div class="empty">없어요</div>'}</div>`};
   }
   const ys = yearsOf(), all = yearsOf().map(Number), gap = [];
-  for (let y = 2024; y <= Math.max(...all); y++) if (!all.includes(y)) gap.push(y);
-  const allM = S.days.length ? monthsFrom('2024-01', S.days[0].d.slice(0, 7)) : [];
+  for (let y = START_YEAR; y <= Math.max(...all); y++) if (!all.includes(y)) gap.push(y);
+  const allM = S.days.length ? monthsFrom(START_YEAR + '-01', S.days[0].d.slice(0, 7)) : [];
   html = memoCard() + recent5Card() + briefCard(false) + (allM.length ? `<div class="card"><h2>월별 흐름 <small>${allM[0].slice(0, 4)}~${allM.at(-1).slice(0, 4)} · 월 손익과 누적</small></h2>${flowChart(allM)}</div>` : '') + html;
   html += `<div class="row" style="margin:4px 2px 10px"><b style="font-size:17px">연도별 매매</b><span class="sp"></span><button class="btn" data-go="write-new" style="min-height:38px;padding:6px 12px">+ 오늘 기록</button></div>`;
   html += ys.map(y => {
@@ -786,6 +786,9 @@ function recent5Card(){
     <table class="tbl r5"><tr><th>종목</th><th class="n">매매금액</th><th class="n">손익</th><th class="n"></th></tr>${rows}</table>
     <div class="r5sum"><span>매매금액 <b>${won(amt)}</b></span><span>이득 <b class="up">+${won(gain)}</b></span><span>손실 <b class="dn">${won(loss)}</b></span><span>순손익 <b class="${cls(gain + loss)}">${gain + loss > 0 ? '+' : ''}${won(gain + loss)}</b></span><span>${r.w}승 ${r.l}패 ${r.d}무</span></div></div>`;
 }
+/* 표시 연도: 2025년부터 (2024년 이전은 기록이 없어 뺌). 새해가 되면 자동으로 늘어남 */
+const START_YEAR = 2025;
+function memoYears(){ const ys = []; for (let y = Math.max(START_YEAR, +today().slice(0, 4)); y >= START_YEAR; y--) ys.push(String(y)); return ys; }
 function recent10(){
   const last = [...S.days].sort((a, b) => a.d.localeCompare(b.d) || (a.updated || 0) - (b.updated || 0)).slice(-10);
   if (!last.length) return '';
@@ -807,7 +810,7 @@ function briefCard(open){
     ${BRIEF.foot ? `<div class="note" style="margin-top:8px">${esc(BRIEF.foot)}</div>` : ''}</details>`;
 }
 function memoCard(){
-  const tabs = ['2026', '2025', '2024'], y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
+  const tabs = memoYears(), y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
   const ds = yearDays(y), label = y + '년';
   const head = `<div class="yt">${tabs.map(t => `<button class="${t === y ? 'on' : ''}" data-memo="${t}">${t}년</button>`).join('')}</div>`;
   if (!ds.length) return `<div class="memo">${recent10()}${macroMemoLine()}${head}<div class="ln"><span>${label}</span><b>기록 없음</b></div><div class="ln"><span>복기 메모나 체결 파일을 넣으면 채워져요</span></div><button class="go" data-go="sub" data-k="import">메모 가져오기 ›</button></div>`;
@@ -1134,7 +1137,7 @@ VIEWS.rule = ({id}) => { const r = S.rules.find(x => x.id === id) || {id, t: '',
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="saveRule" data-id="${esc(id)}">저장</button><span class="sp"></span><button class="btn danger" data-act="delRule" data-id="${esc(id)}">삭제</button></div></div>`}; };
 
 /* ---------- 더보기 ---------- */
-VIEWS.more = () => ({title: '더보기', html: `<div class="card">${[['table', '표 붙여넣기 (엑셀)', '체결·지표 데이터를 표째로 붙여넣어 한 번에 등록'], ['import', '복기 메모 가져오기', '월별 txt를 붙여넣어 일지로 등록 (2024년 등)'], ['alias', '줄임말 사전', '한미 = 한미반도체 같은 줄임말'], ['export', '내보내기', '종목·일, 일지를 CSV로'], ['backup', '백업', '백업 파일 내보내기 · 백업 불러오기 (이 폰에 저장한 기록)'], ['about', '데이터 안내', '기본 데이터와 진단 기준']]
+VIEWS.more = () => ({title: '더보기', html: `<div class="card">${[['table', '표 붙여넣기 (엑셀)', '체결·지표 데이터를 표째로 붙여넣어 한 번에 등록'], ['import', '복기 메모 가져오기', '월별 txt를 붙여넣어 일지로 등록 (지난 메모 등)'], ['alias', '줄임말 사전', '한미 = 한미반도체 같은 줄임말'], ['export', '내보내기', '종목·일, 일지를 CSV로'], ['backup', '백업', '백업 파일 내보내기 · 백업 불러오기 (이 폰에 저장한 기록)'], ['about', '데이터 안내', '기본 데이터와 진단 기준']]
   .map(([k, a, b]) => `<button class="lrow" data-go="sub" data-k="${k}"><div><div class="t">${a}</div><div class="s">${b}</div></div>${chev}</button>`).join('')}</div>
   ${(() => { const nv = nativeVer(); return `<div class="card"><h2>앱 <small>앱 버전 ${esc(nv || APP_VERSION)}</small></h2>
     <button class="lrow" data-act="appUpdate"><div><div class="t">업데이트 확인</div><div class="s">새 화면이 있으면 받아요. 기록은 그대로예요</div></div>${chev}</button>
