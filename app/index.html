@@ -157,10 +157,19 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .r5sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.r5sum b{color:var(--ink);font-variant-numeric:tabular-nums}.r5sum b.up{color:var(--up)}.r5sum b.dn{color:var(--down)}
 .isub{font-size:11.5px;color:var(--muted);padding:2px 2px 6px;line-height:1.45;font-variant-numeric:tabular-nums}
 .isub:empty{display:none}
-.oc{font-size:11px;padding:0 5px;border-radius:6px;margin-left:2px}.oc.w{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.oc.l{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}.oc.d{color:var(--muted);background:var(--soft)}
+.oc{font-size:11px;padding:0 5px;border-radius:6px;margin-left:2px}.oc.w{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.oc.l{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}.oc.d{color:var(--good);background:var(--good-soft)}
 .note input.fee{width:58px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel);color:var(--ink);font-size:12px;text-align:right}
-.cal .wl{font-size:10px;line-height:1.1;color:var(--muted);white-space:nowrap}.cal .wl .w{color:var(--up)}.cal .wl .l{color:var(--down)}
+.cal .wl{font-size:10px;line-height:1.1;color:var(--muted);white-space:nowrap}.cal .wl .w{color:var(--up)}.cal .wl .l{color:var(--down)}.cal .wl .d{color:var(--good)}
+.calh b{white-space:nowrap}
 .irow .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-align:right}.irow .ii[data-ik=name]{text-align:left}
+.irow .ii[data-ik=bp]{background:color-mix(in srgb,var(--up) 9%,var(--panel));border-color:color-mix(in srgb,var(--up) 28%,var(--line))}
+.irow .ii[data-ik=sp]{background:color-mix(in srgb,var(--down) 9%,var(--panel));border-color:color-mix(in srgb,var(--down) 28%,var(--line))}
+.irow .ii.tw{background:color-mix(in srgb,var(--up) 11%,var(--panel));border-color:color-mix(in srgb,var(--up) 35%,var(--line));color:var(--up)}
+.irow .ii.tl{background:color-mix(in srgb,var(--down) 11%,var(--panel));border-color:color-mix(in srgb,var(--down) 35%,var(--line));color:var(--down)}
+.irow .ii.td{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 35%,var(--line));color:var(--good)}
+.irow .ii.tw::placeholder{color:color-mix(in srgb,var(--up) 70%,transparent)}.irow .ii.tl::placeholder{color:color-mix(in srgb,var(--down) 70%,transparent)}.irow .ii.td::placeholder{color:color-mix(in srgb,var(--good) 70%,transparent)}
+.gd{color:var(--good)}
+.calwl{font-size:12px;margin:0 6px;white-space:nowrap}.calwl .w{color:var(--up)}.calwl .d{color:var(--good)}.calwl .l{color:var(--down)}
 .irow .ix{border:0;background:none;color:var(--muted);font-size:22px;min-height:42px;width:100%;padding:0}
 @media (max-width:400px){.irow .ii{font-size:14px;padding:7px 5px}}
 .jg{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:6px}.jg.g{background:var(--good-soft);color:var(--good)}.jg.b{background:var(--bad-soft);color:var(--up)}
@@ -218,7 +227,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.09.2100'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.09.2120'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -931,14 +940,14 @@ function calendarHtml(){
       const dt = addD(cur, i);
       if (dt.slice(0, 7) !== m) { cells += '<button class="out" tabindex="-1"></button>'; continue; }
       const x = S.byDate.get(dt) || [], p = sumP(x), j = S.journals.has(dt);
-      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${x.length ? (() => { const r = wld(x); return `<b class="${cls(p)}">${man(p).replace('만', '')}${Math.abs(p) >= 10000 ? '만' : ''}</b><span class="wl">${r.w ? `<span class="w">${r.w}승</span>` : ''}${r.l ? `<span class="l">${r.w ? ' ' : ''}${r.l}패</span>` : ''}${r.d ? `${r.w || r.l ? ' ' : ''}${r.d}무` : ''}</span><span class="wl">${tradesOf(x)}회</span>`; })() : ''}${j ? '<i></i>' : ''}</button>`;
+      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${x.length ? (() => { const r = wld(x); return `<b class="${cls(p)}">${man(p).replace('만', '')}${Math.abs(p) >= 10000 ? '만' : ''}</b><span class="wl">${[r.w ? `<span class="w">${r.w}승</span>` : '', r.d ? `<span class="d">${r.d}무</span>` : '', r.l ? `<span class="l">${r.l}패</span>` : ''].filter(Boolean).join(' ')}</span><span class="wl">${tradesOf(x)}회</span>`; })() : ''}${j ? '<i></i>' : ''}</button>`;
     }
     cur = addD(cur, 7);
   }
   const ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds);
   const prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
   const l10 = [...S.days].sort((a, b) => a.d.localeCompare(b.d)).slice(-10), r10 = wld(l10);
-  return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><b>${y}년 ${mo}월</b><span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달"><svg class="ic"><use href="#i-chev"/></svg></button></div>
+  return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><b>${y}년 ${mo}월</b>${ds.length ? (() => { const r = wld(ds); return `<span class="calwl"><span class="w">${r.w}승</span> <span class="d">${r.d}무</span> <span class="l">${r.l}패</span></span>`; })() : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달"><svg class="ic"><use href="#i-chev"/></svg></button></div>
     <div class="cal">${['월', '화', '수', '목', '금'].map(w => `<div class="wh">${w}</div>`).join('')}${cells}</div>
     <div class="note" style="margin-top:8px">${l10.length ? `<b style="color:var(--ink)">최근 10거래 승률 ${pct(r10.w, r10.w + r10.l)} (${r10.w}승 ${r10.l}패 ${r10.d}무)</b><br>` : ''}${ds.length ? `${ds.length}종목 · 매매 ${tradesOf(ds)}회 · ${rec(ds)} · ` : ''}날짜를 누르면 아래에 그날 기록이 열려요 · 점은 복기 있음</div></div>`;
 }
@@ -986,12 +995,19 @@ function costOf(it, date){
   const net = sell - buy - fee - tax;
   return {buy, sell, fee, tax, net, gross: sell - buy, r: net / buy * 100};
 }
+/* 실현손익 칸 색: 수익 붉은톤 · 손실 푸른톤 · 본절(무) 초록톤 — 승·패·무 기준과 같음 */
+function pnlTone(it){
+  const c = costOf(it, S.draft?.date), p = numv(it.pnl) ?? (c ? c.net : null);
+  if (p == null) return '';
+  return 't' + outc({pnl: p, amt: c ? c.buy : (numv(it.bp) && numv(it.qty) ? numv(it.bp) * numv(it.qty) : null)});
+}
+function tonePnl(i){ const el = document.querySelector(`[data-ik=pnl][data-i="${i}"]`), it = S.draft?.items?.[i]; if (!el || !it) return; el.classList.remove('tw', 'tl', 'td'); const t = pnlTone(it); if (t) el.classList.add(t); }
 const autoP = it => { const c = costOf(it, S.draft?.date); return c ? c.net : null; };
 function costLine(it){
   const c = costOf(it, S.draft?.date);
   if (!c) return '';
   const o = outc({pnl: numv(it.pnl) ?? c.net, amt: c.buy}), lab = {w: '승', l: '패', d: '무'}[o];
-  return `매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${cls(c.net)}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
+  return `매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${{w: 'up', l: 'dn', d: 'gd'}[o]}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
 }
 const pnlIt = it => numv(it.pnl) ?? autoP(it);
 function sumHtml(){
@@ -1001,7 +1017,7 @@ function sumHtml(){
   return `<b>${its.length}종목 · 매매 ${c}회${amt ? ` · 총 매수금액 ${eok(amt)}` : ''}</b><span class="sp"></span><span>실현손익 합계 <b class="num ${cls(p)}" style="font-size:17px">${won(p)}원</b></span>`;
 }
 function itemsHtml(){
-  const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(v) : (v ?? ''))}" placeholder="${ph}">`;
+  const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii${k === 'pnl' ? ' ' + pnlTone(S.draft.items[i]) : ''}" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(v) : (v ?? ''))}" placeholder="${ph}">`;
   return `<div class="irow ih"><span>종목</span><span>매수가</span><span>매도가</span><span>수량</span><span>실현손익</span><span>횟수</span><span></span></div>` +
     S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button></div><div class="isub" data-sub="${i}">${costLine(it)}</div>`; }).join('') +
     `<button class="btn wide" style="margin-top:8px" data-act="addItem">+ 종목 추가</button>
@@ -1335,8 +1351,8 @@ document.addEventListener('input', e => {
     S.draft[ds.dk] = t.value; keepDraft();
     return;
   }
-  if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
-  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(i); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
+  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(+ds.i); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
 });
 
 /* ================= 시작 ================= */
