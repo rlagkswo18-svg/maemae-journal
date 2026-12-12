@@ -167,6 +167,9 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .tbl.wk th,.tbl.wk td{padding:8px 4px}.tbl.wk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tbl.wk tr.on td{font-weight:700;background:var(--soft)}
 .tbl.wk td.up b{color:var(--up)}.tbl.wk td.gd b{color:var(--good)}.tbl.wk td.dn b{color:var(--down)}
 .lrow.wkd{gap:8px}
+.wld{border-top:1px solid var(--line);padding:10px 0 8px}.wld:first-of-type{border-top:0;padding-top:2px}
+.wlh{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px;font-variant-numeric:tabular-nums}.wlh .w3{font-size:12.5px}
+.wlm{font-size:13px;line-height:1.55;background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px;display:grid;gap:4px}.wlb{white-space:pre-wrap;color:var(--ink)}
 @keyframes tL{from{transform:translateX(18px);opacity:.4}to{transform:none;opacity:1}}@keyframes tR{from{transform:translateX(-18px);opacity:.4}to{transform:none;opacity:1}}
 #view.turnL>*{animation:tL .18s ease-out}#view.turnR>*{animation:tR .18s ease-out}
 .r10s{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;margin:2px 0 8px}.r10s b{font-size:1.1em}.r10s .up{color:var(--up)}.r10s .gd{color:var(--good)}.r10s .dn{color:var(--down)}
@@ -258,7 +261,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0125'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0135'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1215,24 +1218,37 @@ function pagerHtml(p){
 }
 function tocPage(){
   return pagerHtml('toc') + calendarHtml() +
-    `<div class="row" style="margin:0 0 12px;gap:8px"><button class="btn primary" style="flex:1" data-act="bookToday">오늘 장 펴기</button><button class="btn" style="flex:1" data-act="bookWeek">이번 주 결과</button></div>`;
+    `<button class="btn primary wide" style="margin:0 0 12px" data-act="bookToday">오늘 장 펴기</button>` +
+    weekBlocks(monOf(today()), true);
 }
-function weekPage(mon){
+function weekBlocks(mon, inline){
   const fri = addD(mon, 4), prev = addD(mon, -7);
   const cur = resOf(daysIn(mon, fri)), last = resOf(daysIn(prev, addD(prev, 4)));
   const diff = (a, b, isMoney) => { const v = a - b; if (!v) return '<span class="note">=</span>'; return `<span class="${isMoney ? cls(v) : 'note'}">${v > 0 ? '▲' : '▼'}${isMoney ? man(Math.abs(v)).replace(/^\+/, '') : Math.abs(v)}</span>`; };
   const row = (lab, a, b, c, money) => `<tr><th>${lab}</th><td class="n ${c || ''}"><b>${money ? man(a) : a}</b></td><td class="n">${money ? man(b) : b}</td><td class="n">${diff(a, b, money)}</td></tr>`;
-  const days = [0, 1, 2, 3, 4].map(i => addD(mon, i)).map(d => { const r = resOf(S.byDate.get(d) || []);
+  const days = inline ? weekLog(mon) : [0, 1, 2, 3, 4].map(i => addD(mon, i)).map(d => { const r = resOf(S.byDate.get(d) || []);
     return `<button class="lrow wkd" data-act="bookDay" data-d="${d}"><div style="width:58px"><b>${+d.slice(5, 7)}.${+d.slice(8)}</b> <span class="note">${wd(d)}</span></div><div style="flex:1;font-size:13px">${resLine(r)}</div>${chev}</button>`; }).join('');
   const weeks = [3, 2, 1, 0].map(k => addD(mon, -7 * k)).map(m => ({m, r: resOf(daysIn(m, addD(m, 4)))}));
   const trend = weeks.map(({m, r}) => `<tr${m === mon ? ' class="on"' : ''}><td>${weekName(m)}</td><td class="n">${r.ent}회</td><td class="n"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></td><td class="n"><b class="${cls(r.p)}">${man(r.p)}</b></td></tr>`).join('');
-  return pagerHtml({t: 'week', mon}) + `<div class="card"><h2>${weekName(mon)} 결과 <small>${+mon.slice(5, 7)}.${+mon.slice(8)} ~ ${+fri.slice(5, 7)}.${+fri.slice(8)}</small></h2>
+  return `<div class="card"><h2>${inline ? '이번 주 결과 · ' : ''}${weekName(mon)}${inline ? '' : ' 결과'} <small>${+mon.slice(5, 7)}.${+mon.slice(8)} ~ ${+fri.slice(5, 7)}.${+fri.slice(8)}</small></h2>
       <div style="margin:4px 0 10px">${resLine(cur, true)}</div>
       <table class="tbl wk"><tr><th></th><th class="n">이번 주</th><th class="n">전주</th><th class="n">차이</th></tr>
       ${row('진입', cur.ent, last.ent)}${row('수익', cur.w, last.w, 'up')}${row('본절', cur.d, last.d, 'gd')}${row('손실', cur.l, last.l, 'dn')}${row('손익', cur.p, last.p, '', true)}</table>
       <div class="note" style="margin-top:6px">수익·본절·손실은 종목·일 단위 (순손익 0% 이상 수익 · -0.4%까지 본절 · 그 밑 손실)</div></div>
-    <div class="card"><h2>요일별</h2>${days}</div>
+    <div class="card"><h2>${inline ? '이번 주 기록' : '요일별'}</h2>${days}</div>
     <div class="card"><h2>최근 4주 흐름</h2><table class="tbl wk"><tr><th>주</th><th class="n">진입</th><th class="n">수익·본절·손실</th><th class="n">손익</th></tr>${trend}</table></div>`;
+}
+function weekPage(mon){ return pagerHtml({t: 'week', mon}) + weekBlocks(mon, false); }
+/* 목차(달력) 아래에 펼쳐 보이는 그 주 기록: 요일마다 종목·매수→매도·손익, 주도·복기·내일 규칙 */
+function weekLog(mon){
+  return [0, 1, 2, 3, 4].map(i => addD(mon, i)).filter(d => d <= today()).map(d => {
+    const xs = S.byDate.get(d) || [], j = S.journals.get(d) || {}, r = resOf(xs);
+    const head = `<div class="wlh"><b>${md(d)}</b> <span class="note">${wd(d)}</span><span class="sp"></span>${xs.length ? `<span class="note">${r.ent}진입</span> <span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span> <b class="${cls(r.p)}">${man(r.p)}</b>` : '<span class="note">매매 없음</span>'}</div>`;
+    const rows = xs.length ? `<table class="tbl r5">${xs.map(x => { const o = outc(x), rt = retOf(x), sub = [x.bp && x.sp ? `${won(x.bp)} → ${won(x.sp)}` : '', x.qty ? `${won(x.qty)}주` : '', timeOf(x) ? `진입 ${timeOf(x)}` : ''].filter(Boolean).join(' · ');
+      return `<tr><td><div style="font-weight:600">${esc(x.n)}</div>${sub ? `<div class="note">${sub}</div>` : ''}</td><td class="n"><b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl || 0)}</b>${rt != null ? `<div class="note">${rt >= 0 ? '+' : ''}${rt.toFixed(2)}%</div>` : ''}</td><td class="n">${ocb(o)}</td></tr>`; }).join('')}</table>` : '';
+    const memo = [j.lead ? `<div><b>주도</b> ${esc(j.lead)}</div>` : '', j.body ? `<div class="wlb">${esc(j.body)}</div>` : '', j.rule ? `<div><b>내일 규칙</b> ${esc(j.rule)}</div>` : ''].join('');
+    return `<div class="wld">${head}${rows}${memo ? `<div class="wlm">${memo}</div>` : ''}</div>`;
+  }).join('') || '<div class="note">이번 주 기록이 아직 없어요</div>';
 }
 function dayPage(d){
   if (!S.draft || S.draft.date !== d) loadDraft(d);
