@@ -258,7 +258,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0115'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0120'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1215,8 +1215,7 @@ function pagerHtml(p){
 }
 function tocPage(){
   return pagerHtml('toc') + calendarHtml() +
-    `<div class="row" style="margin:0 0 12px;gap:8px"><button class="btn primary" style="flex:1" data-act="bookToday">오늘 장 펴기</button><button class="btn" style="flex:1" data-act="bookWeek">이번 주 결과</button></div>` +
-    preTradeCard(false);
+    `<div class="row" style="margin:0 0 12px;gap:8px"><button class="btn primary" style="flex:1" data-act="bookToday">오늘 장 펴기</button><button class="btn" style="flex:1" data-act="bookWeek">이번 주 결과</button></div>`;
 }
 function weekPage(mon){
   const fri = addD(mon, 4), prev = addD(mon, -7);
