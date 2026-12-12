@@ -188,6 +188,17 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .irow .ii.td{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 35%,var(--line));color:var(--good)}
 .irow .ii.tw::placeholder{color:color-mix(in srgb,var(--up) 70%,transparent)}.irow .ii.tl::placeholder{color:color-mix(in srgb,var(--down) 70%,transparent)}.irow .ii.td::placeholder{color:color-mix(in srgb,var(--good) 70%,transparent)}
 .gd{color:var(--good)}
+.cal button b{display:block;max-width:100%;overflow:hidden;text-align:center;line-height:1.15}
+.cal button{min-height:84px;padding:5px 2px}
+.calh>*{flex-shrink:0}.calh .sp{flex-shrink:1;min-width:0}.calh{gap:3px}.calh .calwl{margin:0 1px;font-size:11px}.calh .ib{width:30px;min-width:30px;padding:0}.calh .num{font-size:14px}
+.cyb{border:0;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;border-radius:8px;padding:3px 5px;margin-right:1px;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:4px}
+.calh .ib[disabled]{opacity:.3}
+.calsum{font-size:13px;line-height:1.6;margin:0 2px 8px;font-variant-numeric:tabular-nums}.calsum b{font-weight:700}
+.mpk{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:10px;background:var(--panel)}
+.mpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mp{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:58px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--ink)}
+.mp.has{background:var(--soft)}.mp.on{border:2px solid var(--accent)}.mp.off{opacity:.35}
+.mp .num{font-size:11.5px;white-space:nowrap;display:block;max-width:100%;overflow:hidden;text-align:center}.mp .wl{font-size:10px;color:var(--muted)}
 .calwl{font-size:12px;margin:0 6px;white-space:nowrap}.calwl .w{color:var(--up)}.calwl .d{color:var(--good)}.calwl .l{color:var(--down)}
 .irow .ix{border:0;background:none;color:var(--muted);font-size:22px;min-height:42px;width:100%;padding:0}
 @media (max-width:400px){.irow .ii{font-size:14px;padding:7px 5px}}
@@ -246,7 +257,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0045'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0105'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -712,7 +723,7 @@ function render(){
   $('#title').textContent = out.title; $('#back').hidden = S.stacks[S.tab].length < 2;
   $('#topR').innerHTML = out.right || ''; $('#view').innerHTML = out.html;
   if (out.after) out.after();
-  fitNums();
+  fitNums(); fitCal();
 }
 /* 숫자 칸 규칙: 칸은 1억(100,000,000)까지 기본 글자 크기로 들어가게 잡고,
    그래도 넘치는 값은 글자를 줄여(최소 11px) 항상 숫자 전체가 보이게 한다 */
@@ -1053,6 +1064,20 @@ function preTradeCard(open){
     ${ruleGroup('best', 'g')}${ruleGroup('avoid', 'b')}
     <div class="note" style="margin-top:8px">글은 눌러서 고치고 ▲▼로 순서를 바꿔요. 숫자는 기록에서 자동 계산돼요. 저가권·고가권은 그날 최저가~최고가 중 어디서 샀는지(장 마감 후 값)예요.</div></details>`;
 }
+/* 기록 달력: 날짜 칸마다 익절 합·손실 합·진입·익절/본절/손절, 위에는 그 달 합계.
+   연도를 누르면 같은 달의 다음 연도로 넘어가고 그 해 12달 표가 열린다 */
+const gl = ds => { let g = 0, l = 0; for (const x of ds) { const v = x.pnl || 0; if (v > 0) g += v; else l += v; } return {g, l}; };
+const calYears = () => memoYears().slice().reverse();
+function calShift(y, mo){ const lim = today().slice(0, 7), m = `${y}-${String(mo).padStart(2, '0')}`; return m > lim ? lim : m; }
+function monthPickHtml(y, curM){
+  const lim = today().slice(0, 7);
+  const cells = Array.from({length: 12}, (_, i) => {
+    const m = `${y}-${String(i + 1).padStart(2, '0')}`, ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds);
+    if (m > lim) return `<button class="mp off" disabled><b>${i + 1}월</b></button>`;
+    return `<button class="mp ${m === curM ? 'on' : ''} ${ds.length ? 'has' : ''}" data-act="calPickM" data-m="${m}"><b>${i + 1}월</b><span class="num ${cls(p)}">${ds.length ? man(p) : '–'}</span><span class="wl">${ds.length ? tradesOf(ds) + '진입' : ''}</span></button>`;
+  }).join('');
+  return `<div class="mpk"><div class="row" style="margin-bottom:6px"><span class="note">${y}년 · 달을 누르면 그 달로 가요</span><span class="sp"></span><button class="btn" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="calPickX">접기</button></div><div class="mpg">${cells}</div></div>`;
+}
 function calendarHtml(){
   const m = S.calM || (S.draft?.date || today()).slice(0, 7), [y, mo] = m.split('-').map(Number);
   const last = ymd(new Date(y, mo, 0)), td = today();
@@ -1062,17 +1087,31 @@ function calendarHtml(){
     for (let i = 0; i < 5; i++) {
       const dt = addD(cur, i);
       if (dt.slice(0, 7) !== m) { cells += '<button class="out" tabindex="-1"></button>'; continue; }
-      const x = S.byDate.get(dt) || [], p = sumP(x), j = S.journals.has(dt);
-      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft?.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${x.length ? (() => { const r = wld(x); return `<b class="${cls(p)}">${man(p).replace('만', '')}${Math.abs(p) >= 10000 ? '만' : ''}</b><span class="wl">${[r.w ? `<span class="w">${r.w}승</span>` : '', r.d ? `<span class="d">${r.d}무</span>` : '', r.l ? `<span class="l">${r.l}패</span>` : ''].filter(Boolean).join(' ')}</span><span class="wl">${tradesOf(x)}회</span>`; })() : ''}${j ? '<i></i>' : ''}</button>`;
+      const x = S.byDate.get(dt) || [], j = S.journals.has(dt);
+      let body = '';
+      if (x.length) {
+        const r = wld(x), s = gl(x);
+        body = `${s.g > 0 ? `<b class="up">${man(s.g)}</b>` : ''}${s.l < 0 ? `<b class="dn">${man(s.l)}</b>` : ''}<span class="wl">${tradesOf(x)}진입</span><span class="wl"><span class="w">${r.w}</span>·<span class="d">${r.d}</span>·<span class="l">${r.l}</span></span>`;
+      }
+      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft?.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${body}${j ? '<i></i>' : ''}</button>`;
     }
     cur = addD(cur, 7);
   }
-  const ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds);
+  const ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds), sm = gl(ds), rr = wld(ds);
   const prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
   const l10 = [...S.days].sort((a, b) => a.d.localeCompare(b.d)).slice(-10), r10 = wld(l10);
-  return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><b>${y}년 ${mo}월</b>${ds.length ? (() => { const r = wld(ds); return `<span class="calwl"><span class="w">${r.w}승</span> <span class="d">${r.d}무</span> <span class="l">${r.l}패</span></span>`; })() : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달"><svg class="ic"><use href="#i-chev"/></svg></button></div>
+  const sumLine = ds.length ? `<div class="calsum"><div><span class="${sm.g ? 'up' : 'note'}">익절 <b>${man(sm.g)}</b></span> · <span class="${sm.l ? 'dn' : 'note'}">손실 <b>${man(sm.l)}</b></span></div><div><b>${tradesOf(ds)}진입</b> · <span class="up">익절 ${rr.w}</span> · <span class="gd">본절 ${rr.d}</span> · <span class="dn">손절 ${rr.l}</span></div></div>` : `<div class="calsum note">이 달은 기록이 없어요</div>`;
+  return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><button class="cyb" data-act="calY" aria-label="연도 바꾸기">${y}년</button><b>${mo}월</b>${ds.length ? `<span class="calwl"><span class="w">${rr.w}승</span> <span class="d">${rr.d}무</span> <span class="l">${rr.l}패</span></span>` : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달" ${next > td.slice(0, 7) ? 'disabled' : ''}><svg class="ic"><use href="#i-chev"/></svg></button></div>
+    ${S.calPick ? monthPickHtml(y, m) : ''}${sumLine}
     <div class="cal">${['월', '화', '수', '목', '금'].map(w => `<div class="wh">${w}</div>`).join('')}${cells}</div>
-    <div class="note" style="margin-top:8px">${l10.length ? `<b style="color:var(--ink)">최근 10거래 승률 ${pct(r10.w, r10.w + r10.l)} (${r10.w}승 ${r10.d}무 ${r10.l}패)</b><br>` : ''}${ds.length ? `${ds.length}종목 · 매매 ${tradesOf(ds)}회 · ${rec(ds)} · ` : ''}날짜를 누르면 아래에 그날 기록이 열려요 · 점은 복기 있음</div></div>`;
+    <div class="note" style="margin-top:8px">${l10.length ? `<b style="color:var(--ink)">최근 10거래 승률 ${pct(r10.w, r10.w + r10.l)} (${r10.w}승 ${r10.d}무 ${r10.l}패)</b><br>` : ''}칸 숫자: 위 빨강 익절 합 · 파랑 손실 합(본절의 작은 마이너스 포함) · 진입 횟수 · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
+}
+function fitCal(){
+  document.querySelectorAll('.cal button b, .mp .num').forEach(el => {
+    el.style.fontSize = '';
+    let f = parseFloat(getComputedStyle(el).fontSize) || 11;
+    while (el.scrollWidth > el.clientWidth + 1 && f > 8) { f -= 0.5; el.style.fontSize = f + 'px'; }
+  });
 }
 function loadDraft(date){
   const j = S.journals.get(date) || {}, ds = S.byDate.get(date) || [];
@@ -1545,6 +1584,9 @@ document.addEventListener('click', async e => {
   if (act === 'bookWeek') { return bookTurn({t: 'week', mon: monOf(today())}); }
   if (act === 'bookDay') { return bookTurn({t: 'day', d: ds.d}); }
   if (act === 'calM') { S.calM = ds.m; return render(); }
+  if (act === 'calY') { const m = S.calM || (S.draft?.date || today()).slice(0, 7), ys = calYears().map(Number), [y, mo] = m.split('-').map(Number); const ny = ys[(ys.indexOf(y) + 1) % ys.length] ?? y; S.calM = calShift(ny, mo); S.calPick = true; return render(); }
+  if (act === 'calPickM') { S.calM = ds.m; S.calPick = false; return render(); }
+  if (act === 'calPickX') { S.calPick = false; return render(); }
   if (act === 'saveDay' || act === 'delDay') {
     const d = S.byId.get(cur().id); if (!d) return;
     if (act === 'delDay') { if (ds.sure !== '1') { ds.sure = '1'; b.textContent = '한 번 더 누르면 삭제'; return; } if (await put('days', d.id, {deleted: true})) { toast('삭제했어요'); back(); } return; }
