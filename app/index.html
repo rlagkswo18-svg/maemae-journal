@@ -257,7 +257,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0105'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0110'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1104,7 +1104,7 @@ function calendarHtml(){
   return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><button class="cyb" data-act="calY" aria-label="연도 바꾸기">${y}년</button><b>${mo}월</b>${ds.length ? `<span class="calwl"><span class="w">${rr.w}승</span> <span class="d">${rr.d}무</span> <span class="l">${rr.l}패</span></span>` : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달" ${next > td.slice(0, 7) ? 'disabled' : ''}><svg class="ic"><use href="#i-chev"/></svg></button></div>
     ${S.calPick ? monthPickHtml(y, m) : ''}${sumLine}
     <div class="cal">${['월', '화', '수', '목', '금'].map(w => `<div class="wh">${w}</div>`).join('')}${cells}</div>
-    <div class="note" style="margin-top:8px">${l10.length ? `<b style="color:var(--ink)">최근 10거래 승률 ${pct(r10.w, r10.w + r10.l)} (${r10.w}승 ${r10.d}무 ${r10.l}패)</b><br>` : ''}칸 숫자: 위 빨강 익절 합 · 파랑 손실 합(본절의 작은 마이너스 포함) · 진입 횟수 · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
+    <div class="note" style="margin-top:8px">칸 숫자: 위 빨강 익절 합 · 파랑 손실 합(본절의 작은 마이너스 포함) · 진입 횟수 · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
 }
 function fitCal(){
   document.querySelectorAll('.cal button b, .mp .num').forEach(el => {
@@ -1212,9 +1212,9 @@ function pagerHtml(p){
     <button class="pg r" data-act="bookGo" data-dir="1" ${bookOk(nx) ? '' : 'disabled'}>${nx && bookOk(nx) ? esc(bookLabel(nx)) : ''} ▶</button></div>`;
 }
 function tocPage(){
-  return pagerHtml('toc') + `<div class="card"><h2>목차</h2><div class="note">달력에서 날짜를 누르면 그날 장으로 가요. ◀ ▶ 버튼이나 화면을 옆으로 밀어서 넘겨요.</div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" data-act="bookToday">오늘 장 펴기</button><button class="btn" data-act="bookWeek">이번 주 결과</button></div></div>` +
-    calendarHtml() + recent5Card() + preTradeCard(false);
+  return pagerHtml('toc') + calendarHtml() +
+    `<div class="row" style="margin:0 0 12px;gap:8px"><button class="btn primary" style="flex:1" data-act="bookToday">오늘 장 펴기</button><button class="btn" style="flex:1" data-act="bookWeek">이번 주 결과</button></div>` +
+    preTradeCard(false);
 }
 function weekPage(mon){
   const fri = addD(mon, 4), prev = addD(mon, -7);
