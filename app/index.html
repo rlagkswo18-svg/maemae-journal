@@ -167,6 +167,17 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .tbl.wk th,.tbl.wk td{padding:8px 4px}.tbl.wk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tbl.wk tr.on td{font-weight:700;background:var(--soft)}
 .tbl.wk td.up b{color:var(--up)}.tbl.wk td.gd b{color:var(--good)}.tbl.wk td.dn b{color:var(--down)}
 .lrow.wkd{gap:8px}
+.rgh{display:flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:14px}.rch{display:flex;align-items:center;gap:6px}.rch>b{font-size:15.5px}
+.rx{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid color-mix(in srgb,#d33 40%,var(--line));background:color-mix(in srgb,#d33 8%,var(--panel));color:#d33;font-size:15px;font-weight:700;padding:0;margin-left:auto}
+.rdx{display:flex;gap:4px;align-items:center;flex:none;margin-left:auto}.rdx .rx{margin-left:0}
+.rk{flex:none;min-height:34px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));color:var(--accent);font-size:12.5px;font-weight:600;padding:0 9px}.rk.on{color:var(--muted);border-color:var(--line);background:var(--panel)}
+.rdbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid color-mix(in srgb,#d33 45%,var(--line));border-radius:12px;padding:8px 10px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font:inherit}
+.cl-r{--cl:#e5484d}.cl-o{--cl:#f76b15}.cl-y{--cl:#d6a400}.cl-g{--cl:#30a46c}.cl-b{--cl:#3e63dd}.cl-p{--cl:#8e4ec6}
+.rcard[class*=cl-],.arch[class*=cl-]{background:color-mix(in srgb,var(--cl) 12%,var(--panel));border-left:5px solid var(--cl)}.arch[class*=cl-]{border-radius:8px;padding-left:8px}
+.sws{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sw{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--panel)}.sw[class*=cl-] span{background:color-mix(in srgb,var(--cl) 45%,var(--panel));border-color:transparent}
+.sw input:checked+span{outline:3px solid var(--ink);outline-offset:2px}.sw em{font-style:normal;font-size:11px;color:var(--muted)}
 .wld{border-top:1px solid var(--line);padding:10px 0 8px}.wld:first-of-type{border-top:0;padding-top:2px}
 .wlh{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px;font-variant-numeric:tabular-nums}.wlh .w3{font-size:12.5px}
 .wlm{font-size:13px;line-height:1.55;background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px;display:grid;gap:4px}.wlb{white-space:pre-wrap;color:var(--ink)}
@@ -261,7 +272,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0135'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0200'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -892,7 +903,7 @@ const BRIEF = window.TJ_BRIEF && typeof window.TJ_BRIEF === 'object' ? window.TJ
 /* ===== 규칙 탭: 지킬 규칙 글은 내가 고치고(순서도), 숫자는 기록에서 자동 계산 =====
    고친 글·순서는 meta 'rulesEdit' = {order:{fix:[id…]}, text:{id:{t, r, d}}} 에 저장(백업에 포함) */
 const RG = {fix: '고쳐야 할 것', keep: '가져가야 할 것', entry: '진입 타이밍', best: '손익비 좋은 진입', avoid: '피할 것'};
-const ruleEdits = () => { const e = S.db.meta.get('rulesEdit'); return {order: {...(e?.order || {})}, text: {...(e?.text || {})}, custom: {...(e?.custom || {})}, del: [...(e?.del || [])], hideCats: [...(e?.hideCats || [])]}; };
+const ruleEdits = () => { const e = S.db.meta.get('rulesEdit'); return {order: {...(e?.order || {})}, text: {...(e?.text || {})}, custom: {...(e?.custom || {})}, del: [...(e?.del || [])], hideCats: [...(e?.hideCats || [])], hideTm: [...(e?.hideTm || [])]}; };
 function ruleBase(g){
   if (g === 'fix' || g === 'keep' || g === 'entry') {
     const a = BRIEF && Array.isArray(BRIEF[g]) ? BRIEF[g].filter(Array.isArray) : [];
@@ -929,22 +940,33 @@ function ruleStats(x){
   if (x.setup) { const s = setupStat(x.setup); return [`${s.n}건 · 승률 ${Math.round(s.win * 100)}% · 손익비 ${s.rr != null ? s.rr.toFixed(2) : '–'} (평균 +${s.aw.toFixed(2)}% / ${s.al.toFixed(2)}%) · 건당 <span class="${cls(s.ev)}">${s.ev > 0 ? '+' : ''}${s.ev.toFixed(2)}%</span> · 합계 <span class="${cls(s.pnl)}">${man(s.pnl)}</span>`]; }
   try { return RSTAT[x.id] ? RSTAT[x.id]() : []; } catch (e) { return []; }
 }
+/* 규칙 탭 삭제 모드: ✕를 누르면 바로 안 보이고, '저장'을 눌러야 완전히 지워진다(되살리기 없음).
+   기록 버튼은 그 박스를 맨 아래 '기록해 둔 것'에 복사해 남긴다(원래 박스는 그대로) */
+const RCOL = [['', '없음'], ['r', '빨강'], ['o', '주황'], ['y', '노랑'], ['g', '초록'], ['b', '파랑'], ['p', '보라']];
+const rDel = () => !!S.rDelMode && S.tab === 'rules';
+const pend = k => !!(rDel() && S.rPend && S.rPend.has(k));
+const xBtn = (k, lab) => `<button class="rx" data-act="rX" data-k="${esc(k)}" aria-label="${esc(lab || '지우기')}">✕</button>`;
+const archOf = () => { const a = S.db.meta.get('ruleArch'); return Array.isArray(a?.items) ? a.items : []; };
+const archBtn = k => { const done = archOf().some(a => a.src === k); return `<button class="rk ${done ? 'on' : ''}" ${done ? 'disabled' : `data-act="rArch" data-k="${esc(k)}"`}>${done ? '기록됨' : '기록'}</button>`; };
+const cardOf = g => g === 'fix' || g === 'keep' || g === 'entry' ? 'brief' : g === 'best' || g === 'avoid' ? 'pre' : '';
 function ruleRow(x, i, n, kind){
-  const st = ruleStats(x);
-  if (x.g === 'fix' || x.g === 'keep' || x.g === 'entry') return `<div class="li rrow"><span class="dot ${kind}">${i + 1}</span><div class="rbody"><div class="t"><b>${esc(x.t)}</b></div>${x.d ? `<div class="s" style="color:var(--ink)">${esc(x.d)}</div>` : ''}${x.r ? `<div class="s" style="color:var(--ink)"><b>→ ${esc(x.r)}</b></div>` : ''}${st.map(t => `<div class="s rst">${t}</div>`).join('')}</div></div>`;
-  return `<div class="li rrow"><span class="dot ${kind}">${kind === 'b' && x.g === 'avoid' ? '×' : i + 1}</span>
-    <button class="rbody" data-go="ritem" data-g="${x.g}" data-id="${x.id}"><div class="t"><b>${esc(x.t)}</b></div>${x.d ? `<div class="s" style="color:var(--ink)">${esc(x.d)}</div>` : ''}${x.r ? `<div class="s" style="color:var(--ink)"><b>→ ${esc(x.r)}</b></div>` : ''}${st.map(t => `<div class="s rst">${t}</div>`).join('')}</button>
-    <span class="rmv"><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="1" ${i < n - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></span></div>`;
+  const st = ruleStats(x), brief = cardOf(x.g) === 'brief';
+  const inner = `<div class="t"><b>${esc(x.t)}</b></div>${x.d ? `<div class="s" style="color:var(--ink)">${esc(x.d)}</div>` : ''}${x.r ? `<div class="s" style="color:var(--ink)"><b>→ ${esc(x.r)}</b></div>` : ''}${st.map(t => `<div class="s rst">${t}</div>`).join('')}`;
+  const dot = `<span class="dot ${kind}">${kind === 'b' && x.g === 'avoid' ? '×' : i + 1}</span>`;
+  if (rDel()) { const k = `it:${x.g}:${x.id}`; return `<div class="li rrow">${dot}<div class="rbody">${inner}</div><span class="rdx">${archBtn(k)}${xBtn(k)}</span></div>`; }
+  return `<div class="li rrow">${dot}<button class="rbody" data-go="ritem" data-g="${x.g}" data-id="${x.id}">${inner}</button>${brief ? '' : `<span class="rmv"><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-act="rMove" data-g="${x.g}" data-id="${x.id}" data-dir="1" ${i < n - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></span>`}</div>`;
 }
 const catHidden = g => ruleEdits().hideCats.includes(g);
-const ruleGroup = (g, kind) => { if (catHidden(g)) return ''; const xs = ruleList(g); return !xs.length ? '' : `<div style="margin-top:12px;font-weight:700;font-size:14px">${RG[g]}</div>` + xs.map((x, i) => ruleRow(x, i, xs.length, kind)).join(''); };
+const groupGone = g => catHidden(g) || pend('cat:' + g) || pend('card:' + cardOf(g));
+const ruleGroup = (g, kind) => { if (groupGone(g)) return ''; const xs = ruleList(g).filter(x => !pend(`it:${g}:${x.id}`)); return !xs.length ? '' : `<div class="rgh">${RG[g]}${rDel() ? xBtn('cat:' + g, RG[g] + ' 통째로 지우기') : ''}</div>` + xs.map((x, i) => ruleRow(x, i, xs.length, kind)).join(''); };
 function briefCard(open){
   if (!BRIEF) return '';
-  const body = ruleGroup('fix', 'b') + ruleGroup('keep', 'g') + ruleGroup('entry', 'g') || '<div class="note" style="margin-top:10px">보이는 카테고리가 없어요. \'수정\'에서 되살리거나 새로 채울 수 있어요.</div>';
+  const body = ruleGroup('fix', 'b') + ruleGroup('keep', 'g') + ruleGroup('entry', 'g');
+  if (!body) return '';
+  if (rDel()) return `<div class="card"><div class="rch"><b>매매일지 브리핑</b><span class="sp"></span>${xBtn('card:brief', '브리핑 통째로 지우기')}</div>${body}</div>`;
   return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">매매일지 브리핑</summary>
-    <div class="row" style="margin-top:8px"><span class="note">숫자는 기록에서 자동 계산 · 글은 '수정'에서</span><span class="sp"></span><button class="btn" style="min-height:34px;padding:4px 14px" data-go="rcats">수정</button></div>
     ${body}
-    <div class="note" style="margin-top:8px">숫자는 내 기록 ${S.days.length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패). 기록이 쌓이면 바로 바뀌어요.</div></details>`;
+    <div class="note" style="margin-top:8px">글은 눌러서 고쳐요. 숫자는 내 기록 ${S.days.length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패).</div></details>`;
 }
 function memoCard(stats){
   const tabs = memoYears(), y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
@@ -1064,8 +1086,11 @@ function setupStat(it){
   return {n: rs.length, win: w.length / ((w.length + l.length) || 1), aw, al, rr: al ? aw / -al : null, ev: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0, pnl: sumP(xs)};
 }
 function preTradeCard(open){
+  const body = ruleGroup('best', 'g') + ruleGroup('avoid', 'b');
+  if (!body) return '';
+  if (rDel()) return `<div class="card"><div class="rch"><b>장 시작 전에 볼 것</b><span class="sp"></span>${xBtn('card:pre', '장 시작 전에 볼 것 통째로 지우기')}</div>${body}</div>`;
   return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">장 시작 전에 볼 것 <span class="note">${S.core ? '핵심 매매(월 손익 5% 이상)' : '전체 매매'} 기준 손익비</span></summary>
-    ${ruleGroup('best', 'g')}${ruleGroup('avoid', 'b')}
+    ${body}
     <div class="note" style="margin-top:8px">글은 눌러서 고치고 ▲▼로 순서를 바꿔요. 숫자는 기록에서 자동 계산돼요. 저가권·고가권은 그날 최저가~최고가 중 어디서 샀는지(장 마감 후 값)예요.</div></details>`;
 }
 /* 기록 달력: 날짜 칸마다 익절 합·손실 합·진입·익절/본절/손절, 위에는 그 달 합계.
@@ -1368,13 +1393,70 @@ VIEWS.ana = () => {
 };
 
 /* ---------- 규칙 ---------- */
-VIEWS.rules = () => ({title: '내 규칙', right: `<button class="ib" data-go="rcat" data-g="my" aria-label="내 규칙 수정"><svg class="ic"><use href="#i-plus"/></svg></button>`,
-  html: briefCard(true) + preTradeCard(false) + (catHidden('my') ? '' : `<div class="row" style="margin:4px 2px 8px"><b style="font-size:16px">내 규칙</b><span class="note" style="margin-left:6px">장 전에 읽고 지켰는지 체크</span><span class="sp"></span><button class="btn" style="min-height:34px;padding:4px 14px" data-go="rcat" data-g="my">수정</button></div>` +
-  (S.rules.map(r => `<div class="card"><h2>${esc(r.t)}</h2><div class="body" style="font-size:14px">${esc(r.b)}</div></div>`).join('') || '<div class="note" style="margin:0 4px 10px">아직 없어요. 수정 → + 박스 추가로 만들어요.</div>')) +
-  `<div class="card"><h2>최근 정한 '내일 규칙'</h2>${[...S.journals.values()].filter(j => j.rule).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 10).map(j => `<div class="li"><div><div class="s">${j.d}</div><div class="t">${esc(j.rule)}</div></div></div>`).join('') || '<div class="note">기록 화면 맨 아래 "내일 지킬 규칙"에 쓰면 여기 모여요.</div>'}</div>`});
-VIEWS.rule = ({id}) => { const r = S.rules.find(x => x.id === id) || {id, t: '', b: ''};
-  return {title: '규칙 고치기', html: `<div class="card"><label class="f">제목<input id="rT" value="${esc(r.t)}"></label><label class="f" style="margin-top:10px">내용<textarea id="rB" style="min-height:280px">${esc(r.b)}</textarea></label>
-    <div class="row" style="margin-top:12px"><button class="btn primary" data-act="saveRule" data-id="${esc(id)}">저장</button><span class="sp"></span><button class="btn danger" data-act="delRule" data-id="${esc(id)}">삭제</button></div></div>`}; };
+async function rDelSave(){
+  const P = [...(S.rPend || [])];
+  if (!P.length) { S.rDelMode = false; S.rPend = null; return render(); }
+  const E = ruleEdits(), hide = g => { if (!E.hideCats.includes(g)) E.hideCats.push(g); }, delR = new Set();
+  let arch = archOf().slice(), archCh = false, ok = true;
+  for (const k of P) {
+    const i1 = k.indexOf(':'), t = k.slice(0, i1), rest = k.slice(i1 + 1);
+    if (t === 'cat') hide(rest);
+    else if (t === 'card') { if (rest === 'brief') ['fix', 'keep', 'entry'].forEach(hide); else if (rest === 'pre') ['best', 'avoid'].forEach(hide); else if (rest === 'tm') hide('tomorrow'); else if (rest === 'my') S.rules.forEach(r => delR.add(r.id)); }
+    else if (t === 'it') { const i2 = rest.indexOf(':'), g = rest.slice(0, i2), id = rest.slice(i2 + 1);
+      if (ruleBase(g).some(x => x.id === id)) { if (!E.del.includes(id)) E.del.push(id); } else E.custom[g] = (E.custom[g] || []).filter(x => x.id !== id);
+      delete E.text[id]; }
+    else if (t === 'rule') delR.add(rest);
+    else if (t === 'tm') { if (!E.hideTm.includes(rest)) E.hideTm.push(rest); }
+    else if (t === 'arch') { arch = arch.filter(x => x.id !== rest); archCh = true; }
+  }
+  ok = (await put('meta', 'rulesEdit', E)) && ok;
+  for (const id of delR) ok = (await put('rules', id, {deleted: true})) && ok;
+  if (archCh) ok = (await put('meta', 'ruleArch', {items: arch})) && ok;
+  S.rDelMode = false; S.rPend = null;
+  toast(ok ? `${P.length}개 지웠어요` : '일부를 저장하지 못했어요'); render();
+}
+async function rArch(k){
+  const i1 = k.indexOf(':'), t = k.slice(0, i1), rest = k.slice(i1 + 1);
+  let x = null;
+  if (t === 'it') { const i2 = rest.indexOf(':'), g = rest.slice(0, i2), id = rest.slice(i2 + 1), y = ruleList(g).find(z => z.id === id); if (y) x = {t: y.t, b: [y.d, y.r ? '→ ' + y.r : ''].filter(Boolean).join('\n'), c: '', from: RG[g]}; }
+  else if (t === 'rule') { const y = S.rules.find(z => z.id === rest); if (y) x = {t: y.t, b: y.b || '', c: y.c || '', from: '내 규칙'}; }
+  else if (t === 'tm') { const y = S.journals.get(rest); if (y?.rule) x = {t: y.rule, b: '', c: '', from: `내일 규칙 (${rest})`}; }
+  if (!x) return toast('기록할 내용을 못 찾았어요');
+  const items = archOf().slice(); items.unshift({id: 'a-' + Date.now().toString(36), src: k, at: today(), ...x});
+  if (await put('meta', 'ruleArch', {items})) { toast('기록해 뒀어요 · 맨 아래 \'기록해 둔 것\''); render(); }
+}
+function myRulesHtml(){
+  const hid = catHidden('my'), rs = hid ? [] : S.rules.filter(r => !pend('rule:' + r.id) && !pend('card:my'));
+  if (!rs.length) return '';
+  const card = r => { const c = r.c ? ` cl-${r.c}` : '';
+    return rDel() ? `<div class="card rcard${c}"><div class="rch"><h2 style="margin:0">${esc(r.t)}</h2><span class="sp"></span><span class="rdx">${archBtn('rule:' + r.id)}${xBtn('rule:' + r.id)}</span></div>${r.b ? `<div class="body" style="font-size:14px;margin-top:6px">${esc(r.b)}</div>` : ''}</div>`
+      : `<button class="card rcard${c}" data-go="rule" data-id="${esc(r.id)}"><h2>${esc(r.t)}</h2>${r.b ? `<div class="body" style="font-size:14px">${esc(r.b)}</div>` : ''}</button>`; };
+  return `<div class="rgh" style="margin:4px 4px 8px;font-size:16px">내 규칙${rDel() ? xBtn('card:my', '내 규칙 통째로 지우기') : '<span class="note" style="margin-left:6px;font-weight:400">눌러서 고치기</span>'}</div>` + rs.map(card).join('');
+}
+function tmRulesHtml(){
+  if (catHidden('tomorrow') || pend('card:tm')) return '';
+  const hid = new Set(ruleEdits().hideTm);
+  const xs = [...S.journals.values()].filter(j => j.rule && !hid.has(j.d) && !pend('tm:' + j.d)).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 10);
+  return `<div class="card"><div class="rch"><h2 style="margin:0">최근 정한 '내일 규칙'</h2><span class="sp"></span>${rDel() ? xBtn('card:tm', '내일 규칙 칸 지우기') : ''}</div>${xs.map(j => `<div class="li"><div style="flex:1"><div class="s">${j.d}</div><div class="t">${esc(j.rule)}</div></div>${rDel() ? `<span class="rdx">${archBtn('tm:' + j.d)}${xBtn('tm:' + j.d)}</span>` : ''}</div>`).join('') || '<div class="note">기록 화면 맨 아래 "내일 지킬 규칙"에 쓰면 여기 모여요.</div>'}${rDel() ? '<div class="note" style="margin-top:6px">여기서 지워도 그날 일지에 쓴 글은 남아요</div>' : ''}</div>`;
+}
+function archHtml(){
+  const xs = archOf().filter(a => !pend('arch:' + a.id));
+  if (!xs.length) return '';
+  const item = a => `<div class="li arch${a.c ? ` cl-${a.c}` : ''}"><div style="flex:1"><div class="s">${esc(a.at || '')} · ${esc(a.from || '')}</div><div class="t"><b>${esc(a.t)}</b></div>${a.b ? `<div class="s" style="color:var(--ink);white-space:pre-wrap">${esc(a.b)}</div>` : ''}</div>${rDel() ? xBtn('arch:' + a.id) : ''}</div>`;
+  return `<details class="card" ${rDel() ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">기록해 둔 것 <span class="note">${xs.length}개</span></summary>${xs.map(item).join('')}</details>`;
+}
+VIEWS.rules = () => {
+  const top = rDel()
+    ? `<div class="rdbar"><div style="flex:1"><b>삭제 모드</b><div class="note">${S.rPend.size ? `${S.rPend.size}개 지움 · 저장해야 완전히 지워져요` : '✕를 누르면 지워져요 · 기록은 맨 아래에 남겨요'}</div></div><button class="btn" style="min-height:38px;padding:4px 12px" data-act="rDelCancel">취소</button><button class="btn primary" style="min-height:38px;padding:4px 14px" data-act="rDelSave">저장</button></div>`
+    : `<div class="row" style="margin:0 0 10px;gap:8px"><button class="btn danger" style="flex:1" data-act="rDelOn">삭제</button><button class="btn primary" style="flex:1" data-act="rAdd">+ 추가</button></div>`;
+  const body = briefCard(!rDel()) + preTradeCard(rDel()) + myRulesHtml() + tmRulesHtml() + archHtml();
+  return {title: '내 규칙', right: rDel() ? '' : `<button class="ib" data-act="rAdd" aria-label="규칙 추가"><svg class="ic"><use href="#i-plus"/></svg></button>`,
+    html: top + (body || '<div class="card"><div class="note">규칙이 비어 있어요. + 추가로 제목·글·색을 골라 만들어요.</div></div>')};
+};
+VIEWS.rule = ({id}) => { const r = S.rules.find(x => x.id === id), x = r || {id, t: '', b: '', c: ''};
+  return {title: r ? '규칙 고치기' : '규칙 추가', html: `<div class="card"><label class="f">제목<input id="rT" value="${esc(x.t)}" placeholder="예: 손절 원칙"></label><label class="f" style="margin-top:10px">내용<textarea id="rB" style="min-height:220px" placeholder="지킬 내용">${esc(x.b)}</textarea></label>
+    <div class="f" style="margin-top:12px"><span>색</span><div class="sws">${RCOL.map(([c, n]) => `<label class="sw${c ? ` cl-${c}` : ''}" title="${n}"><input type="radio" name="rc" value="${c}" ${(x.c || '') === c ? 'checked' : ''}><span aria-label="${n}"></span><em>${n}</em></label>`).join('')}</div></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="saveRule" data-id="${esc(id)}">저장</button>${r ? `<span class="sp"></span><button class="btn danger" data-act="delRule" data-id="${esc(id)}">삭제</button>` : ''}</div></div>`}; };
 
 /* 규칙 수정: 카테고리 목록 → 카테고리별 수정 화면(박스 고치기·삭제·추가·순서, 저장/취소) */
 const RCATS = [['fix', '고쳐야 할 것'], ['keep', '가져가야 할 것'], ['entry', '진입 타이밍'], ['my', '내 규칙']];
@@ -1625,7 +1707,15 @@ document.addEventListener('click', async e => {
   if (act === 'riReset') { const E = ruleEdits(); delete E.text[ds.id]; if (await put('meta', 'rulesEdit', E)) { toast('처음 글로 되돌렸어요'); back(); } return; }
   if (act === 'myMove') { const rs = S.rules.map(r => r.id), i = rs.indexOf(ds.id), j = i + (+ds.dir); if (i < 0 || j < 0 || j >= rs.length) return; [rs[i], rs[j]] = [rs[j], rs[i]]; let ok = true; for (let k = 0; k < rs.length; k++) { const r = S.rules.find(x => x.id === rs[k]); if (r && r.o !== k + 1) ok = (await put('rules', r.id, {...r, o: k + 1})) && ok; } if (ok) render(); return; }
   if (act === 'newRule') { const id = 'r-' + Date.now().toString(36); return go({v: 'rule', id}); }
-  if (act === 'saveRule') { const r = S.rules.find(x => x.id === ds.id) || {id: ds.id, o: S.rules.length + 1}; if (await put('rules', ds.id, {...r, t: $('#rT').value.trim() || '제목 없음', b: $('#rB').value})) { toast('저장했어요'); back(); } return; }
+  if (act === 'saveRule') { const r = S.rules.find(x => x.id === ds.id) || {id: ds.id, o: S.rules.length + 1}, c = document.querySelector('input[name=rc]:checked')?.value || '';
+    if (!r.t && catHidden('my')) { const E = ruleEdits(); E.hideCats = E.hideCats.filter(g => g !== 'my'); await put('meta', 'rulesEdit', E); }
+    if (await put('rules', ds.id, {...r, t: $('#rT').value.trim() || '제목 없음', b: $('#rB').value, c})) { toast('저장했어요'); back(); } return; }
+  if (act === 'rAdd') return go({v: 'rule', id: 'r-' + Date.now().toString(36)});
+  if (act === 'rDelOn') { S.rDelMode = true; S.rPend = new Set(); return render(); }
+  if (act === 'rDelCancel') { S.rDelMode = false; S.rPend = null; return render(); }
+  if (act === 'rX') { if (S.rPend) S.rPend.add(ds.k); return render(); }
+  if (act === 'rDelSave') return rDelSave();
+  if (act === 'rArch') return rArch(ds.k);
   if (act === 'delRule') { if (ds.sure !== '1') { ds.sure = '1'; b.textContent = '한 번 더 누르면 삭제'; return; } if (await put('rules', ds.id, {deleted: true})) { toast('삭제했어요'); back(); } return; }
   if (act === 'saveAlias') { const map = {}; for (const ln of $('#alias').value.split('\n')) { const [a, n] = ln.split('=').map(x => x?.trim()); if (a && n) map[a] = n; } if (await put('meta', 'aliases', {map})) toast('저장했어요'); return; }
   if (act === 'copyTpl') { try { await copyOrThrow('날짜\t종목\t매수가\t매도가\t수량\t총매수금액\t실현손익\t매매횟수\t시가\t고가\t전일고가\t체결강도\t거래대금(억)\t등락률\t시총(억)\tVI\t지위\t테마\t메모'); toast('양식을 복사했어요. 엑셀 첫 줄에 붙여넣으세요'); } catch (x) { toast('복사가 막혔어요. 위 열 이름을 그대로 쓰면 돼요'); } return; }
