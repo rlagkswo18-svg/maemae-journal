@@ -195,6 +195,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .calh .ib[disabled]{opacity:.3}
 .calsum{font-size:13px;line-height:1.6;margin:0 2px 8px;font-variant-numeric:tabular-nums}.calsum b{font-weight:700}
 .mpk{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:10px;background:var(--panel)}
+.ych{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13.5px;min-height:32px;font-weight:600}.ych.on{background:var(--accent);border-color:var(--accent);color:#fff}.ych[disabled]{opacity:.35}
 .mpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .mp{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:58px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--ink)}
 .mp.has{background:var(--soft)}.mp.on{border:2px solid var(--accent)}.mp.off{opacity:.35}
@@ -257,7 +258,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0110'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0115'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1076,7 +1077,8 @@ function monthPickHtml(y, curM){
     if (m > lim) return `<button class="mp off" disabled><b>${i + 1}월</b></button>`;
     return `<button class="mp ${m === curM ? 'on' : ''} ${ds.length ? 'has' : ''}" data-act="calPickM" data-m="${m}"><b>${i + 1}월</b><span class="num ${cls(p)}">${ds.length ? man(p) : '–'}</span><span class="wl">${ds.length ? tradesOf(ds) + '진입' : ''}</span></button>`;
   }).join('');
-  return `<div class="mpk"><div class="row" style="margin-bottom:6px"><span class="note">${y}년 · 달을 누르면 그 달로 가요</span><span class="sp"></span><button class="btn" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="calPickX">접기</button></div><div class="mpg">${cells}</div></div>`;
+  const maxY = +lim.slice(0, 4), yb = v => { const ok = v >= START_YEAR && v <= maxY; return `<button class="ych ${v === y ? 'on' : ''}" ${ok ? `data-act="calPickY" data-y="${v}"` : 'disabled'}>${String(v).slice(2)}년</button>`; };
+  return `<div class="mpk"><div class="row" style="margin-bottom:8px;gap:4px">${yb(y - 1)}${yb(y)}${yb(y + 1)}<span class="sp"></span><button class="btn" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="calPickX">접기</button></div><div class="mpg">${cells}</div><div class="note" style="margin-top:6px">달을 누르면 그 달로 가요 · 기록이 없는 해는 흐리게 보여요</div></div>`;
 }
 function calendarHtml(){
   const m = S.calM || (S.draft?.date || today()).slice(0, 7), [y, mo] = m.split('-').map(Number);
@@ -1585,6 +1587,7 @@ document.addEventListener('click', async e => {
   if (act === 'bookDay') { return bookTurn({t: 'day', d: ds.d}); }
   if (act === 'calM') { S.calM = ds.m; return render(); }
   if (act === 'calY') { const m = S.calM || (S.draft?.date || today()).slice(0, 7), ys = calYears().map(Number), [y, mo] = m.split('-').map(Number); const ny = ys[(ys.indexOf(y) + 1) % ys.length] ?? y; S.calM = calShift(ny, mo); S.calPick = true; return render(); }
+  if (act === 'calPickY') { const m = S.calM || (S.draft?.date || today()).slice(0, 7); S.calM = calShift(+ds.y, +m.slice(5, 7)); S.calPick = true; return render(); }
   if (act === 'calPickM') { S.calM = ds.m; S.calPick = false; return render(); }
   if (act === 'calPickX') { S.calPick = false; return render(); }
   if (act === 'saveDay' || act === 'delDay') {
