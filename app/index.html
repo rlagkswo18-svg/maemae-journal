@@ -258,7 +258,7 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0120'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.13.0125'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1253,7 +1253,7 @@ function dayPage(d){
   <div class="row" style="margin-top:8px"><button class="btn" data-act="reload">저장된 내용으로 되돌리기</button><span class="note">${S.dbState === 'local' ? '이 폰에 저장돼요 · 장을 넘기면 자동 저장' : ''}</span></div>`;
 }
 VIEWS.write = () => {
-  if (!S.book) S.book = bookStart();
+  if (!S.book) S.book = 'toc'; // 기록 탭 기본 화면은 달력(목차)
   const p = S.book;
   const html = p === 'toc' ? tocPage() : p.t === 'week' ? weekPage(p.mon) : dayPage(p.d);
   return {title: '매매일지', html};
@@ -1544,7 +1544,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
   if (b.id === 'back') return back();
-  if (ds.tab) return setTab(ds.tab);
+  if (ds.tab) { if (ds.tab === 'write') S.book = 'toc'; return setTab(ds.tab); }
   if (ds.per) { S.period = ds.per; return render(); }
   if (ds.memo) { S.memoY = ds.memo; return render(); }
   if (ds.go) {
