@@ -36,7 +36,7 @@ button{cursor:pointer}
 .ib:hover{background:var(--soft)}
 .ib[hidden]{display:none}
 #view{flex:1;overflow:auto;min-height:0;padding:14px 14px 28px}
-#nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #nav button{border:0;background:none;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);min-height:56px}
 #nav button.on{color:var(--accent);font-weight:700}
 svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -167,6 +167,10 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .tbl.wk th,.tbl.wk td{padding:8px 4px}.tbl.wk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tbl.wk tr.on td{font-weight:700;background:var(--soft)}
 .tbl.wk td.up b{color:var(--up)}.tbl.wk td.gd b{color:var(--good)}.tbl.wk td.dn b{color:var(--down)}
 .lrow.wkd{gap:8px}
+.dmd{font-size:14.5px;line-height:1.65;color:var(--ink)}.dmd h3{font-size:15.5px;margin:4px 0 6px}.dmd h4{font-size:14.5px;margin:12px 0 4px;color:var(--accent)}
+.dmd ul{margin:0;padding-left:18px}.dmd li{margin:0 0 7px}.dmd p{margin:0 0 8px}.dmd b{font-weight:700}
+.dsec{margin-bottom:10px}.dsec>summary{cursor:pointer;font-weight:700;font-size:15.5px;list-style-position:inside}.dsec[open]>summary{margin-bottom:8px}
+.dhit{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 2px;border-top:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5}.dhit mark{background:color-mix(in srgb,#f5c518 45%,transparent);color:inherit;border-radius:3px}
 .rgh{display:flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:14px}.rch{display:flex;align-items:center;gap:6px}.rch>b{font-size:15.5px}
 .rx{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid color-mix(in srgb,#d33 40%,var(--line));background:color-mix(in srgb,#d33 8%,var(--panel));color:#d33;font-size:15px;font-weight:700;padding:0;margin-left:auto}
 .rdx{display:flex;gap:4px;align-items:center;flex:none;margin-left:auto}.rdx .rx{margin-left:0}
@@ -251,6 +255,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 12h8M8 15h5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
@@ -264,6 +269,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
     <button data-tab="write"><svg class="ic"><use href="#i-pen"/></svg>기록</button>
     <button data-tab="ana"><svg class="ic"><use href="#i-chart"/></svg>분석</button>
     <button data-tab="rules"><svg class="ic"><use href="#i-book"/></svg>규칙</button>
+    <button data-tab="docs"><svg class="ic"><use href="#i-folder"/></svg>자료</button>
   </nav>
 </div>
 <div id="toast"></div>
@@ -272,7 +278,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.13.0200'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.15.1700'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,7 +309,7 @@ const S = {
   db: {days: new Map(), journals: new Map(), rules: new Map(), meta: new Map(), weeks: new Map()},
   days: [], byId: new Map(), byDate: new Map(), entByDay: new Map(), entByDate: new Map(), journals: new Map(), rules: [],
   aliases: {...DEFAULT_ALIAS}, codeByName: new Map(), itemStat: new Map(),
-  tab: 'home', core: true, coreIds: new Set(), stacks: {home: [{v: 'home'}], write: [{v: 'write'}], ana: [{v: 'ana'}], rules: [{v: 'rules'}]},
+  tab: 'home', core: true, coreIds: new Set(), stacks: {home: [{v: 'home'}], write: [{v: 'write'}], ana: [{v: 'ana'}], rules: [{v: 'rules'}], docs: [{v: 'docs'}]},
   q: '', period: 'all', draft: null, ready: false, dbState: 'wait', macro: null, macroAt: 0, mxOpen: false
 };
 let DB = null, BASE = '';
@@ -330,6 +336,7 @@ function rebuild(){
   // 진단 항목별 내 기록 통계
   S.itemStat = new Map();
   for (const d of coreF(S.days)) { const dg = diag(d); for (const it of [...dg.good, ...dg.bad]) { const s = S.itemStat.get(it) || {n: 0, win: 0, pnl: 0}; s.n++; if (isW(d)) s.win++; s.pnl += d.pnl || 0; S.itemStat.set(it, s); } }
+  if (S.days.length) START_YEAR = Math.min(...S.days.map(d => +d.d.slice(0, 4)));
 }
 const CORE_PCT = 0.05;
 const isCore = d => S.coreIds.has(d.id);
@@ -888,8 +895,11 @@ function recent5Card(){
     <div class="r5sum"><span>매매금액 <b>${won(amt)}</b></span><span>이득 <b class="up">+${won(gain)}</b></span><span>손실 <b class="dn">${won(loss)}</b></span><span>순손익 <b class="${cls(gain + loss)}">${gain + loss > 0 ? '+' : ''}${won(gain + loss)}</b></span><span>${r.w}승 ${r.d}무 ${r.l}패</span></div></div>`;
 }
 /* 표시 연도: 2025년부터 (2024년 이전은 기록이 없어 뺌). 새해가 되면 자동으로 늘어남 */
-const START_YEAR = 2025;
-function memoYears(){ const ys = []; for (let y = Math.max(START_YEAR, +today().slice(0, 4)); y >= START_YEAR; y--) ys.push(String(y)); return ys; }
+let START_YEAR = 2025; // 기록이 있는 가장 이른 해 (rebuild에서 다시 계산)
+const BRIEF_FROM = '2025-01-01'; // 브리핑·장 시작 전 숫자는 2025년부터 기록으로 계산 (규칙을 만든 기준)
+const RDAYS = () => S.days.filter(d => d.d >= BRIEF_FROM);
+/* 연도 목록: 기록이 있는 해 + 올해 (기록 없는 해는 빼요) */
+function memoYears(){ const set = new Set(S.days.map(d => d.d.slice(0, 4))); set.add(today().slice(0, 4)); return [...set].sort().reverse(); }
 function recent10(){
   const last = [...S.days].sort((a, b) => a.d.localeCompare(b.d) || (a.updated || 0) - (b.updated || 0)).slice(-10);
   if (!last.length) return '';
@@ -925,13 +935,13 @@ function stTxt(lab, xs){
   return `${lab} ${xs.length}건 · <span class="up">${r.w}승</span> <span class="gd">${r.d}무</span> <span class="dn">${r.l}패</span> · 승률 ${pct(r.w, r.w + r.l)} · 합계 <span class="${cls(p)}">${man(p)}</span>`;
 }
 const RSTAT = {
-  fix1: () => [stTxt('당일 고가권(상위 20%) 매수', S.days.filter(d => d.pos != null && d.pos >= 0.8)), stTxt('고점 1% 이내 진입', S.st.entries.filter(e => e.su === '고점 바로 아래(-1% 이내) 진입'))],
-  fix2: () => { const a = S.days.filter(d => (entryCount(d) || 0) >= 2), b = S.days.filter(d => entryCount(d) === 1); return [`같은 종목 2번 이상 들어간 날 ${a.length}건 · 건당 <span class="${cls(avgP(a))}">${man(avgP(a))}</span>`, `1번만 들어간 날 ${b.length}건 · 건당 <span class="${cls(avgP(b))}">${man(avgP(b))}</span>`]; },
-  fix3: () => { const rs = S.days.map(rOf).filter(r => r != null), w = rs.filter(r => r >= 0), l = rs.filter(r => r < -DRAW_PCT), aw = w.length ? w.reduce((x, y) => x + y, 0) / w.length : 0, al = l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0;
+  fix1: () => [stTxt('당일 고가권(상위 20%) 매수', RDAYS().filter(d => d.pos != null && d.pos >= 0.8)), stTxt('고점 1% 이내 진입', S.st.entries.filter(e => e.su === '고점 바로 아래(-1% 이내) 진입'))],
+  fix2: () => { const a = RDAYS().filter(d => (entryCount(d) || 0) >= 2), b = RDAYS().filter(d => entryCount(d) === 1); return [`같은 종목 2번 이상 들어간 날 ${a.length}건 · 건당 <span class="${cls(avgP(a))}">${man(avgP(a))}</span>`, `1번만 들어간 날 ${b.length}건 · 건당 <span class="${cls(avgP(b))}">${man(avgP(b))}</span>`]; },
+  fix3: () => { const rs = RDAYS().map(rOf).filter(r => r != null), w = rs.filter(r => r >= 0), l = rs.filter(r => r < -DRAW_PCT), aw = w.length ? w.reduce((x, y) => x + y, 0) / w.length : 0, al = l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0;
     return [`평균 익절 <span class="up">+${aw.toFixed(2)}%</span> · 평균 손절 <span class="dn">${al.toFixed(2)}%</span> · 손익비 ${al ? (aw / -al).toFixed(2) : '–'} (${rs.length}건)`]; },
-  keep1: () => { const ds = new Set([...S.journals.values()].filter(j => /락업/.test([j.body, j.mood, j.lead, j.rule].join(' '))).map(j => j.d)); return [stTxt(`복기에 "락업" 쓴 날(${ds.size}일)`, S.days.filter(d => ds.has(d.d)))]; },
+  keep1: () => { const ds = new Set([...S.journals.values()].filter(j => /락업/.test([j.body, j.mood, j.lead, j.rule].join(' '))).map(j => j.d)); return [stTxt(`복기에 "락업" 쓴 날(${ds.size}일)`, RDAYS().filter(d => ds.has(d.d)))]; },
   keep2: () => [stTxt('09:00~09:15 돌파 후 지지 확인 진입', S.st.entries.filter(e => e.wick === '돌파 후 지지 확인' && inT(e, '09:00', '09:15')))],
-  keep3: () => [stTxt('비중 1.8 이상', S.days.filter(d => (maxSize(d) || 0) >= 1.8)), stTxt('비중 1.0', S.days.filter(d => maxSize(d) === 1))],
+  keep3: () => [stTxt('비중 1.8 이상', RDAYS().filter(d => (maxSize(d) || 0) >= 1.8)), stTxt('비중 1.0', RDAYS().filter(d => maxSize(d) === 1))],
   entry1: () => [stTxt('09:00~09:15 지지 확인 진입', S.st.entries.filter(e => e.wick === '돌파 후 지지 확인' && inT(e, '09:00', '09:15')))],
   entry2: () => [stTxt('09:00~09:30 흔들린 뒤 진입', S.st.entries.filter(e => e.wick === '돌파 후 흔들린 뒤' && inT(e, '09:00', '09:30')))],
   entry3: () => [stTxt('VI 전 진입', S.st.entries.filter(e => e.vi === 'VI 전')), stTxt('VI 직후 5분 안', S.st.entries.filter(e => e.vi === '1차VI 후 5분 내'))]
@@ -966,7 +976,7 @@ function briefCard(open){
   if (rDel()) return `<div class="card"><div class="rch"><b>매매일지 브리핑</b><span class="sp"></span>${xBtn('card:brief', '브리핑 통째로 지우기')}</div>${body}</div>`;
   return `<details class="card" ${open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:15.5px">매매일지 브리핑</summary>
     ${body}
-    <div class="note" style="margin-top:8px">글은 눌러서 고쳐요. 숫자는 내 기록 ${S.days.length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패).</div></details>`;
+    <div class="note" style="margin-top:8px">글은 눌러서 고쳐요. 숫자는 2025년부터 기록 ${RDAYS().length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패).</div></details>`;
 }
 function memoCard(stats){
   const tabs = memoYears(), y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
@@ -1080,7 +1090,7 @@ const AVOID = [
   {t: '전일 윗꼬리 안에서 매수', src: 'days', f: d => d.wick === '전일 윗꼬리 구간 안' || d.xd === '전일 꼬리 안'}
 ];
 function setupStat(it){
-  const xs = (it.src === 'days' ? coreF(S.days) : coreE(S.st.entries)).filter(it.f), rs = xs.map(rOf).filter(r => r != null);
+  const xs = (it.src === 'days' ? coreF(RDAYS()) : coreE(S.st.entries)).filter(it.f), rs = xs.map(rOf).filter(r => r != null);
   const w = rs.filter(r => r >= 0), l = rs.filter(r => r < -DRAW_PCT);
   const aw = w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0, al = l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
   return {n: rs.length, win: w.length / ((w.length + l.length) || 1), aw, al, rr: al ? aw / -al : null, ev: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0, pnl: sumP(xs)};
@@ -1105,7 +1115,7 @@ function monthPickHtml(y, curM){
     if (m > lim) return `<button class="mp off" disabled><b>${i + 1}월</b></button>`;
     return `<button class="mp ${m === curM ? 'on' : ''} ${ds.length ? 'has' : ''}" data-act="calPickM" data-m="${m}"><b>${i + 1}월</b><span class="num ${cls(p)}">${ds.length ? man(p) : '–'}</span><span class="wl">${ds.length ? tradesOf(ds) + '진입' : ''}</span></button>`;
   }).join('');
-  const maxY = +lim.slice(0, 4), yb = v => { const ok = v >= START_YEAR && v <= maxY; return `<button class="ych ${v === y ? 'on' : ''}" ${ok ? `data-act="calPickY" data-y="${v}"` : 'disabled'}>${String(v).slice(2)}년</button>`; };
+  const maxY = +lim.slice(0, 4), yb = v => { const ok = v <= maxY && memoYears().includes(String(v)); return `<button class="ych ${v === y ? 'on' : ''}" ${ok ? `data-act="calPickY" data-y="${v}"` : 'disabled'}>${String(v).slice(2)}년</button>`; };
   return `<div class="mpk"><div class="row" style="margin-bottom:8px;gap:4px">${yb(y - 1)}${yb(y)}${yb(y + 1)}<span class="sp"></span><button class="btn" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="calPickX">접기</button></div><div class="mpg">${cells}</div><div class="note" style="margin-top:6px">달을 누르면 그 달로 가요 · 기록이 없는 해는 흐리게 보여요</div></div>`;
 }
 function calendarHtml(){
@@ -1453,6 +1463,48 @@ VIEWS.rules = () => {
   return {title: '내 규칙', right: rDel() ? '' : `<button class="ib" data-act="rAdd" aria-label="규칙 추가"><svg class="ic"><use href="#i-plus"/></svg></button>`,
     html: top + (body || '<div class="card"><div class="note">규칙이 비어 있어요. + 추가로 제목·글·색을 골라 만들어요.</div></div>')};
 };
+/* ===== 자료 탭: '트레이딩 정리' 폴더 요약 (개인 파일 personal.js의 window.TJ_DOCS) ===== */
+const DOCS = window.TJ_DOCS && Array.isArray(window.TJ_DOCS.docs) ? window.TJ_DOCS : null;
+function mdHtml(md, fold, hi){
+  const mark = t => hi ? t.split(esc(hi)).join(`<mark>${esc(hi)}</mark>`) : t;
+  const inl = t => mark(esc(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const secs = []; let cur = {h: '', lines: []};
+  for (const ln of md.split('\n')) { if (ln.startsWith('## ')) { secs.push(cur); cur = {h: ln.slice(3), lines: []}; } else cur.lines.push(ln); }
+  secs.push(cur);
+  const body = lines => { let h = '', ul = false; for (const ln of lines) { const t = ln.trim();
+      if (t.startsWith('- ')) { if (!ul) { h += '<ul>'; ul = true; } h += `<li>${inl(t.slice(2))}</li>`; continue; }
+      if (ul) { h += '</ul>'; ul = false; }
+      if (!t) continue;
+      h += t.startsWith('### ') ? `<h4>${inl(t.slice(4))}</h4>` : `<p>${inl(t)}</p>`; }
+    return h + (ul ? '</ul>' : ''); };
+  return secs.filter(x => x.h || x.lines.some(l => l.trim())).map(x => x.h ? `<details class="card dsec dmd" ${fold ? '' : 'open'}><summary>${inl(x.h)}</summary>${body(x.lines)}</details>` : `<div class="card dmd">${body(x.lines)}</div>`).join('');
+}
+function docYearCard(y){
+  const ds = S.days.filter(d => d.d.startsWith(y));
+  if (!ds.length) return `<div class="card"><h2>내 매매 ${y}년</h2><div class="note">이 해는 매매 기록이 없어요${y === '2024' ? ' (엑셀에도 없고, 2024차트 캡처 약 450장만 있어요)' : ''}</div></div>`;
+  const r = wld(ds), p = sumP(ds);
+  return `<div class="card"><div class="row"><h2 style="margin:0">내 매매 ${y}년</h2><span class="sp"></span><button class="btn" style="min-height:34px;padding:4px 12px" data-go="year" data-y="${y}">연도 자세히</button></div>
+    <div style="font-size:14.5px;margin-top:8px;line-height:1.7">${ds.length}종목·일 · 매매 ${tradesOf(ds)}회 · <span class="up">${r.w}승</span> <span class="gd">${r.d}무</span> <span class="dn">${r.l}패</span> · 승률 ${pct(r.w, r.w + r.l)}<br>손익 <b class="${cls(p)}">${man(p)}</b></div></div>`;
+}
+VIEWS.docs = () => {
+  if (!DOCS) return {title: '자료', html: `<div class="card"><div class="note">이 기기에는 자료가 없어요. 자료는 앱 설치본(개인 파일)에만 들어 있어요.</div></div>`};
+  const q = (S.dq || '').trim();
+  let html = `<div class="card" style="padding:6px 12px"><div class="row" style="flex-wrap:nowrap"><svg class="ic muted"><use href="#i-search"/></svg><input id="dq" class="in" style="border:0;padding-left:4px" placeholder="자료에서 찾기 (예: 잡주, VI, 하이닉스)" value="${esc(q)}"></div></div>`;
+  if (q.length >= 2) {
+    const hits = [];
+    for (const d of DOCS.docs) d.md.split('\n').forEach(ln => { if (ln.includes(q) && hits.length < 60) hits.push({d, t: ln.replace(/^[#\-\s]+/, '').replace(/\*\*/g, '')}); });
+    return {title: '자료', html: html + `<div class="card"><h2>찾은 줄 <small>${hits.length >= 60 ? '60줄까지' : hits.length + '줄'}</small></h2>${hits.map(h => `<button class="dhit" data-go="doc" data-id="${h.d.id}" data-k="${esc(q)}"><span class="note">${esc(h.d.t)}</span><br>${esc(h.t).split(esc(q)).join(`<mark>${esc(q)}</mark>`)}</button>`).join('') || '<div class="note">없어요</div>'}</div>`};
+  }
+  const groups = [...new Set(DOCS.docs.map(d => d.gt))];
+  html += groups.map(g => `<div class="card"><h2>${esc(g)}</h2>${DOCS.docs.filter(d => d.gt === g).map(d => `<button class="lrow" data-go="doc" data-id="${d.id}"><div class="rbody"><div class="t">${esc(d.t)}</div>${d.sub ? `<div class="s">${esc(d.sub)}</div>` : ''}</div>${chev}</button>`).join('')}</div>`).join('');
+  html += `<div class="note" style="margin:0 4px 12px">${esc(DOCS.from || '')} 폴더를 ${esc(DOCS.updated || '')}에 요약했어요. 원본 파일이 없어도 핵심은 여기서 봐요.</div>`;
+  return {title: '자료', html};
+};
+VIEWS.doc = ({id, k}) => {
+  const d = DOCS?.docs.find(x => x.id === id);
+  if (!d) return {title: '자료', html: '<div class="card"><div class="note">자료를 못 찾았어요</div></div>'};
+  return {title: d.t, html: `${d.sub ? `<div class="card"><div style="font-size:15px;font-weight:600;line-height:1.5">${esc(d.sub)}</div>${d.src ? `<div class="note" style="margin-top:6px">원본: ${esc(d.src)}</div>` : ''}</div>` : ''}${d.year ? docYearCard(d.year) : ''}${mdHtml(d.md, d.md.length > 9000 && !k, k)}`};
+};
 VIEWS.rule = ({id}) => { const r = S.rules.find(x => x.id === id), x = r || {id, t: '', b: '', c: ''};
   return {title: r ? '규칙 고치기' : '규칙 추가', html: `<div class="card"><label class="f">제목<input id="rT" value="${esc(x.t)}" placeholder="예: 손절 원칙"></label><label class="f" style="margin-top:10px">내용<textarea id="rB" style="min-height:220px" placeholder="지킬 내용">${esc(x.b)}</textarea></label>
     <div class="f" style="margin-top:12px"><span>색</span><div class="sws">${RCOL.map(([c, n]) => `<label class="sw${c ? ` cl-${c}` : ''}" title="${n}"><input type="radio" name="rc" value="${c}" ${(x.c || '') === c ? 'checked' : ''}><span aria-label="${n}"></span><em>${n}</em></label>`).join('')}</div></div>
@@ -1788,6 +1840,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   const t = e.target, ds = t.dataset;
   if (t.id === 'q') { S.q = t.value; render(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
+  if (t.id === 'dq') { S.dq = t.value; render(); const q = $('#dq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
   if (!S.draft) return;
   if (ds.mx) { if (!S.draft.mx || typeof S.draft.mx !== 'object') S.draft.mx = {}; S.draft.mx[ds.mx] = t.value; keepDraft(); const pv = $('#mxPrev'); if (pv) pv.innerHTML = manualPreview(S.draft.mx); return; }
   if (ds.dk) {
