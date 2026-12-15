@@ -895,8 +895,8 @@ function posB(d){ // 진입가 vs 시가 → VI 전·후 가격 (VI ≈ 시가 +
 const GAP6 = ['-2%↓', '-2~0%', '0~3%', '3~7%', '7~15%', '15%↑'];
 function gapB(d){ if (d.gap && GAP6.includes(d.gap)) return d.gap; const m = mkt(d); if (!m || !m.o || !m.cl || m.chg == null) return null;
   const g = (m.o / (m.cl / (1 + m.chg / 100)) - 1) * 100; return g < -2 ? '-2%↓' : g < 0 ? '-2~0%' : g < 3 ? '0~3%' : g < 7 ? '3~7%' : g < 15 ? '7~15%' : '15%↑'; }
-const VAL5 = ['100억↓', '100~300억', '300~1000억', '1000~3000억', '3000억↑'];
-function valB(d){ const m = mkt(d); const v = m?.val; return v == null ? null : v < 100 ? '100억↓' : v < 300 ? '100~300억' : v < 1000 ? '300~1000억' : v < 3000 ? '1000~3000억' : '3000억↑'; }
+const VAL5 = ['100억↓', '100~300억', '300억~1천억', '1천~3천억', '3천억↑'];
+function valB(d){ const m = mkt(d); const v = m?.val; return v == null ? null : v < 100 ? '100억↓' : v < 300 ? '100~300억' : v < 1000 ? '300억~1천억' : v < 3000 ? '1천~3천억' : '3천억↑'; }
 const VI4 = ['VI 전', '1VI 직후', '1VI 뒤 재진입', 'VI 없던 날'];
 const viB = v => !v ? null : v.startsWith('VI 없음') ? 'VI 없던 날' : (v === 'VI 전' || v.startsWith('시초가')) ? 'VI 전' : v === '1차VI 후 5분 내' ? '1VI 직후' : '1VI 뒤 재진입';
 /* 진입 단위: 초 단위 진입 기록(분봉·캡처)이 있으면 그것, 없으면 그날 진입 시간 하나 */
