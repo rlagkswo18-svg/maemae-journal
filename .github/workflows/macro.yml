@@ -17,6 +17,9 @@ on:
       probe:
         description: "데이터 주소 점검만 (1이면)"
         required: false
+      market_backfill:
+        description: "전 종목 시세 과거 채우기 (예: 2026-12-01 2026-12-14)"
+        required: false
 
 permissions:
   contents: write
@@ -41,8 +44,10 @@ jobs:
           BF_START: ${{ inputs.backfill_start }}
           BF_END: ${{ inputs.backfill_end }}
           PROBE: ${{ inputs.probe }}
+          MKT_BF: ${{ inputs.market_backfill }}
         run: |
           if [ "$PROBE" = "1" ]; then python scripts/probe.py; exit 0; fi
+          if [ -n "$MKT_BF" ]; then python scripts/market.py --backfill $MKT_BF; exit 0; fi
           if [ -n "$BF_START" ] && [ -n "$BF_END" ]; then
             python scripts/collect.py --backfill "$BF_START" "$BF_END"
           elif [ -n "$IN_DATE" ]; then
@@ -50,11 +55,15 @@ jobs:
           else
             python scripts/collect.py
           fi
+      - name: 전 종목 시세
+        if: ${{ inputs.probe != '1' && inputs.market_backfill == '' && inputs.backfill_start == '' }}
+        continue-on-error: true
+        run: python scripts/market.py
       - name: 저장
         run: |
           git config user.name "maemae-bot"
           git config user.email "maemae-bot@users.noreply.github.com"
-          git add macro
+          git add macro market 2>/dev/null || git add macro
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
-          git commit -m "시황 $(TZ=Asia/Seoul date +%F)"
+          git commit -m "시황·시세 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
