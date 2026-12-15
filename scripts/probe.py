@@ -2,19 +2,21 @@
 import json, sys, requests
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36", "Referer": "https://m.stock.naver.com/"}
 urls = [
- "https://m.stock.naver.com/api/index/KOSDAQ/trend",
- "https://m.stock.naver.com/api/index/KOSPI/trend?bizdate=20261208",
- "https://m.stock.naver.com/api/index/KOSPI/trend?bizdate=20250102",
- "https://m.stock.naver.com/api/index/KOSPI/trend?startDateTime=20261201&endDateTime=20261209",
- "https://m.stock.naver.com/api/index/KOSPI/trend/list?pageSize=5&page=1",
- "https://m.stock.naver.com/api/index/KOSPI/trends?pageSize=5&page=1",
- "https://m.stock.naver.com/api/index/KOSPI/trend?pageSize=5&page=1",
- "https://m.stock.naver.com/api/index/KOSPI/price?pageSize=60&page=10",
+ "https://m.stock.naver.com/api/stocks/up/KOSPI?page=1&pageSize=3",
+ "https://m.stock.naver.com/api/stocks/down/KOSDAQ?page=1&pageSize=3",
+ "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=3",
+ "https://m.stock.naver.com/api/stocks/quantTop/KOSPI?page=1&pageSize=3",
+ "https://m.stock.naver.com/api/stocks/priceTop/KOSPI?page=1&pageSize=3",
+ "https://m.stock.naver.com/api/stock/005930/price?pageSize=2&page=1",
+ "https://m.stock.naver.com/api/stock/005930/basic",
+ "https://api.stock.naver.com/stock/exchange/KOSPI/marketValue?page=1&pageSize=3",
+ "https://api.stock.naver.com/stock/exchange/KOSDAQ/up?page=1&pageSize=3",
+ "https://api.stock.naver.com/stock/exchange/KOSPI/tradingValue?page=1&pageSize=3",
 ]
 for u in urls:
     try:
         r = requests.get(u, headers=UA, timeout=15)
         t = r.text
-        print(f"\n### {r.status_code} {u}\n{t[:700]}")
+        print(f"\n### {r.status_code} {u}\n{t[:900]}")
     except Exception as e:
         print(f"\n### ERR {u} {e}")
