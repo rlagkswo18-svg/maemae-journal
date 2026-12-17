@@ -219,6 +219,10 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .tlx{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;min-width:36px;height:36px;font-size:18px;padding:0 6px}.tlx.arm{color:#fff;background:var(--up);border-color:var(--up);font-size:12px;font-weight:700}
 .dlab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
 .swsum{margin-top:6px;font-size:13.5px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--swy) 14%,var(--panel))}
+.rsl{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.rsl:first-of-type{border-top:0}
+.rsl b:first-child{font-size:15px;min-width:66px}.rsl .w3{font-size:13.5px}.rsl .num{font-size:16px;text-align:right;min-width:62px}
+.rsl.ssw b:first-child{color:var(--sw)}.rsx{margin-top:6px;padding-top:4px;border-top:1px dashed var(--line)}
+.rst2{margin:12px 0 0}.rst2 button.on.ssw{background:var(--swy);border-color:var(--swy);color:#3a2a00}
 .swst{background:color-mix(in srgb,var(--swy) 26%,var(--panel));border-color:color-mix(in srgb,var(--swy) 70%,var(--line));color:var(--ink);font-weight:700}
 .swcard{border-left:4px solid var(--swy)}.swd{border-top:1px solid var(--line);padding:10px 0}.swd:first-of-type{border-top:0}.swd .rbody{text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}.swd .t{font-size:15px}
 .swend{margin-top:8px;min-height:36px;padding:4px 16px;font-size:13.5px;font-weight:700;border-color:color-mix(in srgb,var(--swy) 70%,var(--line))}
@@ -314,7 +318,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.18.0010'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.18.0020'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -868,7 +872,7 @@ VIEWS.home = () => {
     const ds = S.days.filter(d => d.n.includes(q) || d.d.includes(q) || (d.mr || '').includes(q) || (d.note || '').includes(q) || (S.journals.get(d.d)?.body || '').includes(q)).slice(0, 80);
     return {title: '매매일지', html: html + `<div class="card"><h2>검색 결과 <small>${ds.length >= 80 ? '80건까지' : ds.length + '건'}</small></h2>${ds.map(d => dayRow(d).replace('<div class="t">', `<div class="t"><span class="muted num">${d.d.slice(2)}</span> `)).join('') || '<div class="empty">없어요</div>'}</div>`};
   }
-  html += recentTradesCard(10) + recentSwingCard() + monthEntryCard() + homeSwingCard() + homeRulesCard(); // 단타 10 바로 밑에 스윙 5
+  html += recentSummaryCard() + monthEntryCard() + homeSwingCard() + homeRulesCard(); // 요약: 단타 10 · 스윙 5
   return {title: '매매일지', html, right: `<button class="ib" data-go="more" aria-label="더보기">⋯</button>`};
 };
 /* 진입 시간: 직접 쓴 시간(tm) → 체결 기록의 첫 진입 시각 */
@@ -1690,26 +1694,40 @@ function bars(gs, order, top = 5){
 const cntKey = d => { if (!d.ms) return null; const c = entryCount(d); return c === 1 ? '1회' : c === 2 ? '2회' : '3회 이상'; };
 const sizeKey = d => { const s = maxSize(d); return s == null ? null : s <= 0.6 ? '0.6 이하' : s <= 1.0 ? '1.0' : s <= 1.5 ? '1.5' : '2.0 이상'; };
 /* 분석 맨 위: 최근 단타 10번 · 최근 스윙 5번 (새로 적으면 자동으로 최신으로) */
-function recentDayCard(){
+/* 최근 단타 10 · 스윙 5 — 계산은 한 곳에서 (홈 요약 카드·분석 카드가 같이 씀) */
+function recentDay(){
   const last = [...S.days].filter(d => d.pnl != null && !isSL(d)).sort((a, b) => b.d.localeCompare(a.d) || (timeOf(b) || '').localeCompare(timeOf(a) || '') || (b.updated || 0) - (a.updated || 0)).slice(0, 10);
-  if (!last.length) return '';
   const r = wld(last), p = sumP(last), W = last.filter(d => outc(d) === 'w'), L = last.filter(d => outc(d) === 'l'), avg = xs => xs.length ? sumP(xs) / xs.length : null;
-  return `<div class="card"><h2>최근 단타 ${last.length}개 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
-    <div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
-    <div class="avgs"><div><span>평균 익절</span><b class="up">${W.length ? '+' + won(Math.round(avg(W))) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? won(Math.round(avg(L))) : '–'}</b></div><div><span>거래당</span><b class="${cls(avg(last))}">${avg(last) > 0 ? '+' : ''}${won(Math.round(avg(last)))}</b></div></div>
-    <div style="margin-top:10px">${tradeRows(last)}</div></div>`;
+  const avgs = `<div class="avgs"><div><span>평균 익절</span><b class="up">${W.length ? '+' + won(Math.round(avg(W))) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? won(Math.round(avg(L))) : '–'}</b></div><div><span>거래당</span><b class="${cls(avg(last))}">${avg(last) > 0 ? '+' : ''}${won(Math.round(avg(last) || 0))}</b></div></div>`;
+  return {last, r, p, list: last.length ? avgs + `<div style="margin-top:10px">${tradeRows(last)}</div>` : '<div class="note">아직 없어요</div>'};
 }
-function recentSwingCard(){
+function recentSw(){
   const legs = S.days.filter(slSell).map(d => ({leg: 1, n: d.n, sd: d.d, d}));
   const cl = [...swClosed(), ...legs].sort((a, b) => b.sd.localeCompare(a.sd) || (b.updated || 0) - (a.updated || 0)).slice(0, 5), op = swOpenL();
-  if (!cl.length && !op.length) return `<div class="card"><h2>최근 스윙 5개</h2><div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div></div>`;
   const r = {w: 0, d: 0, l: 0}; let p = 0, hs = 0, bet = 0, nr = 0; for (const x of cl) { if (x.leg) { r[outc(x.d) === 'o' ? 'd' : outc(x.d)]++; p += x.d.pnl; continue; } nr++; r[swOut(x)]++; p += swCalc(x).pnl; hs += holdDays(x.bd, x.sd); bet += +x.bp * +x.qty || 0; }
-  return `<div class="card swcard"><h2>최근 스윙 ${cl.length}개 <small>${cl.length ? md(cl.at(-1).sd) + ' ~ ' + md(cl[0].sd) + ' · 끝난 것' : ''}</small></h2>
-    ${cl.length ? `<div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
-    <div class="avgs"><div><span>평균 보유</span><b>${nr ? (hs / nr).toFixed(1) + '일' : '–'}</b></div><div><span>평균 배팅</span><b>${nr ? eok(bet / nr) : '–'}</b></div><div><span>건당</span><b class="${cls(p)}">${man(p / cl.length)}</b></div></div>
-    <table class="tbl r5" style="margin-top:10px"><tr><th>종목 · 기간</th><th class="n">며칠 · 배팅</th><th class="n">손익</th><th class="n"></th></tr>${cl.map(x => { if (x.leg) { const d = x.d; return `<tr class="swtr"><td><div style="font-weight:600">${esc(d.n)}</div><div class="note">${md(d.d)} 매도 · 예전 기록</div></td><td class="n"><span class="note">–</span></td><td class="n"><b class="${cls(d.pnl)}">${d.pnl > 0 ? '+' : ''}${won(d.pnl)}</b></td><td class="n">${ocb(outc(d) === 'o' ? 'd' : outc(d))}</td></tr>`; } const c = swCalc(x);
-      return `<tr class="swtr"><td><div style="font-weight:600">${esc(x.n)}</div><div class="note">${md(x.bd)} → ${md(x.sd)}</div></td><td class="n">${holdDays(x.bd, x.sd)}일<div class="note">${eok(+x.bp * +x.qty || 0)}</div></td><td class="n"><b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div></td><td class="n">${ocb(swOut(x))}</td></tr>`; }).join('')}</table>` : ''}
-    ${op.length ? `<div class="note" style="margin-top:8px">보유 중 ${op.length}종목 · ${op.map(x => `${esc(x.n)} ${holdDays(x.bd, null)}일째`).join(' · ')}</div>` : ''}</div>`;
+  const avgs = `<div class="avgs"><div><span>평균 보유</span><b>${nr ? (hs / nr).toFixed(1) + '일' : '–'}</b></div><div><span>평균 배팅</span><b>${nr ? eok(bet / nr) : '–'}</b></div><div><span>건당</span><b class="${cls(p)}">${cl.length ? man(p / cl.length) : '–'}</b></div></div>`;
+  const tbl = `<table class="tbl r5" style="margin-top:10px"><tr><th>종목 · 기간</th><th class="n">며칠 · 배팅</th><th class="n">손익</th><th class="n"></th></tr>${cl.map(x => { if (x.leg) { const d = x.d; return `<tr class="swtr"><td><div style="font-weight:600">${esc(d.n)}</div><div class="note">${md(d.d)} 매도 · 예전 기록</div></td><td class="n"><span class="note">–</span></td><td class="n"><b class="${cls(d.pnl)}">${d.pnl > 0 ? '+' : ''}${won(d.pnl)}</b></td><td class="n">${ocb(outc(d) === 'o' ? 'd' : outc(d))}</td></tr>`; } const c = swCalc(x);
+      return `<tr class="swtr"><td><div style="font-weight:600">${esc(x.n)}</div><div class="note">${md(x.bd)} → ${md(x.sd)}</div></td><td class="n">${holdDays(x.bd, x.sd)}일<div class="note">${eok(+x.bp * +x.qty || 0)}</div></td><td class="n"><b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div></td><td class="n">${ocb(swOut(x))}</td></tr>`; }).join('')}</table>`;
+  const opl = op.length ? `<div class="note" style="margin-top:8px">보유 중 ${op.length}종목 · ${op.map(x => `${esc(x.n)} ${holdDays(x.bd, null)}일째`).join(' · ')}</div>` : '';
+  return {cl, op, r, p, list: (cl.length ? avgs + tbl : '<div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div>') + opl};
+}
+const r10line = (r, p) => `<div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>`;
+function recentDayCard(){
+  const D = recentDay(); if (!D.last.length) return '';
+  return `<div class="card"><h2>최근 단타 ${D.last.length}개 <small>${md(D.last.at(-1).d)} ~ ${md(D.last[0].d)}</small></h2>${r10line(D.r, D.p)}${D.list}</div>`;
+}
+function recentSwingCard(){
+  const W = recentSw();
+  return `<div class="card swcard"><h2>최근 스윙 ${W.cl.length || 5}개 <small>${W.cl.length ? md(W.cl.at(-1).sd) + ' ~ ' + md(W.cl[0].sd) + ' · 끝난 것' : ''}</small></h2>${W.cl.length ? r10line(W.r, W.p) : ''}${W.list}</div>`;
+}
+/* 홈: 요약 두 줄(단타 10 · 스윙 5) + 맨 아래 [단타][스윙] 탭 — 누르면 그 목록이 펼쳐짐 */
+function recentSummaryCard(){
+  const D = recentDay(), W = recentSw(), t = S.hTab;
+  const line = (lab, n, r, p, k) => `<div class="rsl${k === 's' ? ' ssw' : ''}"><b>${lab} ${n}개</b><span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span><span class="note">승률 ${pct(r.w, r.w + r.l)}</span><b class="num ${cls(p)}">${n ? man(p) : '–'}</b></div>`;
+  return `<div class="card"><h2>최근 성적 <small>단타 · 스윙 따로</small></h2>
+    ${line('단타', D.last.length, D.r, D.p, 'd')}${line('스윙', W.cl.length, W.r, W.p, 's')}
+    ${t ? `<div class="rsx${t === 's' ? ' ssw' : ''}">${t === 'd' ? D.list : W.list}</div>` : ''}
+    <div class="seg rst2"><button class="${t === 'd' ? 'on' : ''}" data-act="hTab" data-t="d">단타 ${D.last.length}개 ${t === 'd' ? '접기' : '보기'}</button><button class="${t === 's' ? 'on ssw' : ''}" data-act="hTab" data-t="s">스윙 ${W.cl.length}개 ${t === 's' ? '접기' : '보기'}</button></div></div>`;
 }
 VIEWS.ana = () => {
   if (!/^\d{4}$/.test(S.period)) S.period = today().slice(0, 4); // 분석은 한 해씩 « » 로 넘김
@@ -2075,6 +2093,7 @@ document.addEventListener('click', async e => {
     finally { b.disabled = false; }
     return;
   }
+  if (act === 'hTab') { S.hTab = S.hTab === ds.t ? null : ds.t; return keepY(); }
   if (act === 'tAdd') return tAdd();
   if (act === 'tEdit') return tEdit(ds.id);
   if (act === 'tCancel') { S.draft.items = [blankItem()]; return keepY(); }
