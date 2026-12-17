@@ -314,7 +314,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.18.0005'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.18.0010'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -868,7 +868,7 @@ VIEWS.home = () => {
     const ds = S.days.filter(d => d.n.includes(q) || d.d.includes(q) || (d.mr || '').includes(q) || (d.note || '').includes(q) || (S.journals.get(d.d)?.body || '').includes(q)).slice(0, 80);
     return {title: '매매일지', html: html + `<div class="card"><h2>검색 결과 <small>${ds.length >= 80 ? '80건까지' : ds.length + '건'}</small></h2>${ds.map(d => dayRow(d).replace('<div class="t">', `<div class="t"><span class="muted num">${d.d.slice(2)}</span> `)).join('') || '<div class="empty">없어요</div>'}</div>`};
   }
-  html += recentTradesCard(10) + monthEntryCard() + homeSwingCard() + homeRulesCard();
+  html += recentTradesCard(10) + recentSwingCard() + monthEntryCard() + homeSwingCard() + homeRulesCard(); // 단타 10 바로 밑에 스윙 5
   return {title: '매매일지', html, right: `<button class="ib" data-go="more" aria-label="더보기">⋯</button>`};
 };
 /* 진입 시간: 직접 쓴 시간(tm) → 체결 기록의 첫 진입 시각 */
@@ -1088,7 +1088,7 @@ function recentTradesCard(n = 10){
   const avg = xs => xs.length ? sumP(xs) / xs.length : null, aw = avg(g.w), al = avg(g.l), aa = avg(last);
   const tbs = [...TB.map(x => x[2]), '시간 없음'].map(k => ({k, xs: last.filter(d => tbOf(timeOf(d)) === k)})).filter(x => x.xs.length);
   const tbHtml = tbs.map(({k, xs}) => { const r = wld(xs), p = sumP(xs); return `<div class="tbr"><span class="k">${k}</span><span class="c">${xs.length}건</span><span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span><b class="${cls(p)}">${man(p)}</b></div>`; }).join('');
-  return `<div class="card"><h2>최근 거래 ${last.length}개 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
+  return `<div class="card"><h2>최근 단타 ${last.length}개 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
     <div class="r10s"><span class="up">익절 <b>${g.w.length}</b></span><span class="gd">본절 <b>${g.d.length}</b></span><span class="dn">손절 <b>${g.l.length}</b></span><span>진입 <b>${tradesOf(last)}</b>회</span><span>합계 <b class="${cls(sumP(last))}">${man(sumP(last))}</b></span></div>
     <div class="avgs"><div><span>평균 이익 (익절)</span><b class="up">${aw != null ? '+' + won(Math.round(aw)) : '–'}</b></div><div><span>평균 손실 (손절)</span><b class="dn">${al != null ? won(Math.round(al)) : '–'}</b></div><div><span>거래당 평균</span><b class="${cls(aa)}">${aa > 0 ? '+' : ''}${won(Math.round(aa))}</b></div></div>
     <div style="margin:10px 0 4px;font-weight:700;font-size:13.5px">진입 시간대 <span class="note">건수 · 익절·본절·손절 · 손익</span></div>${tbHtml}
@@ -1694,7 +1694,7 @@ function recentDayCard(){
   const last = [...S.days].filter(d => d.pnl != null && !isSL(d)).sort((a, b) => b.d.localeCompare(a.d) || (timeOf(b) || '').localeCompare(timeOf(a) || '') || (b.updated || 0) - (a.updated || 0)).slice(0, 10);
   if (!last.length) return '';
   const r = wld(last), p = sumP(last), W = last.filter(d => outc(d) === 'w'), L = last.filter(d => outc(d) === 'l'), avg = xs => xs.length ? sumP(xs) / xs.length : null;
-  return `<div class="card"><h2>최근 단타 ${last.length}번 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
+  return `<div class="card"><h2>최근 단타 ${last.length}개 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
     <div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
     <div class="avgs"><div><span>평균 익절</span><b class="up">${W.length ? '+' + won(Math.round(avg(W))) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? won(Math.round(avg(L))) : '–'}</b></div><div><span>거래당</span><b class="${cls(avg(last))}">${avg(last) > 0 ? '+' : ''}${won(Math.round(avg(last)))}</b></div></div>
     <div style="margin-top:10px">${tradeRows(last)}</div></div>`;
@@ -1702,9 +1702,9 @@ function recentDayCard(){
 function recentSwingCard(){
   const legs = S.days.filter(slSell).map(d => ({leg: 1, n: d.n, sd: d.d, d}));
   const cl = [...swClosed(), ...legs].sort((a, b) => b.sd.localeCompare(a.sd) || (b.updated || 0) - (a.updated || 0)).slice(0, 5), op = swOpenL();
-  if (!cl.length && !op.length) return `<div class="card"><h2>최근 스윙 5번</h2><div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div></div>`;
+  if (!cl.length && !op.length) return `<div class="card"><h2>최근 스윙 5개</h2><div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div></div>`;
   const r = {w: 0, d: 0, l: 0}; let p = 0, hs = 0, bet = 0, nr = 0; for (const x of cl) { if (x.leg) { r[outc(x.d) === 'o' ? 'd' : outc(x.d)]++; p += x.d.pnl; continue; } nr++; r[swOut(x)]++; p += swCalc(x).pnl; hs += holdDays(x.bd, x.sd); bet += +x.bp * +x.qty || 0; }
-  return `<div class="card swcard"><h2>최근 스윙 ${cl.length}번 <small>${cl.length ? md(cl.at(-1).sd) + ' ~ ' + md(cl[0].sd) + ' · 끝난 것' : ''}</small></h2>
+  return `<div class="card swcard"><h2>최근 스윙 ${cl.length}개 <small>${cl.length ? md(cl.at(-1).sd) + ' ~ ' + md(cl[0].sd) + ' · 끝난 것' : ''}</small></h2>
     ${cl.length ? `<div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
     <div class="avgs"><div><span>평균 보유</span><b>${nr ? (hs / nr).toFixed(1) + '일' : '–'}</b></div><div><span>평균 배팅</span><b>${nr ? eok(bet / nr) : '–'}</b></div><div><span>건당</span><b class="${cls(p)}">${man(p / cl.length)}</b></div></div>
     <table class="tbl r5" style="margin-top:10px"><tr><th>종목 · 기간</th><th class="n">며칠 · 배팅</th><th class="n">손익</th><th class="n"></th></tr>${cl.map(x => { if (x.leg) { const d = x.d; return `<tr class="swtr"><td><div style="font-weight:600">${esc(d.n)}</div><div class="note">${md(d.d)} 매도 · 예전 기록</div></td><td class="n"><span class="note">–</span></td><td class="n"><b class="${cls(d.pnl)}">${d.pnl > 0 ? '+' : ''}${won(d.pnl)}</b></td><td class="n">${ocb(outc(d) === 'o' ? 'd' : outc(d))}</td></tr>`; } const c = swCalc(x);
