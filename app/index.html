@@ -36,7 +36,7 @@ button{cursor:pointer}
 .ib:hover{background:var(--soft)}
 .ib[hidden]{display:none}
 #view{flex:1;overflow:auto;min-height:0;padding:14px 14px 28px}
-#nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #nav button{border:0;background:none;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);min-height:56px}
 #nav button.on{color:var(--accent);font-weight:700}
 svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -189,6 +189,10 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 #view.turnL>*{animation:tL .18s ease-out}#view.turnR>*{animation:tR .18s ease-out}
 .r10s{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;margin:2px 0 8px}.r10s b{font-size:1.1em}.r10s .up{color:var(--up)}.r10s .gd{color:var(--good)}.r10s .dn{color:var(--down)}
 .avgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.avgs>div{background:var(--soft);border-radius:10px;padding:8px}.avgs span{display:block;font-size:11.5px;color:var(--muted)}.avgs b{font-size:15px;font-variant-numeric:tabular-nums}.avgs b.up{color:var(--up)}.avgs b.dn{color:var(--down)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 12px;gap:3px}.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:14.5px;font-weight:600;color:var(--muted)}.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.swt,.swb{display:block;font-size:10.5px;font-weight:700;color:#8e4ec6;line-height:1.2;white-space:nowrap;overflow:hidden}.swb{font-weight:500;opacity:.85}.swk{color:#8e4ec6;font-weight:600}.swl{font-size:13px;color:#8e4ec6;margin:-4px 2px 8px}
+.swr{align-items:flex-start}.swv{text-align:right;flex:none;min-width:74px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.swf .f{margin-top:8px}.swf .f input{width:100%}
+.hr{border-top:1px solid var(--line);padding:2px 0}.hr[class*=cl-]{border-left:4px solid var(--cl);padding-left:8px;margin-top:4px}.hrt{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:10px 0;text-align:left;font:inherit;font-weight:700;font-size:15px;color:var(--ink)}.hrt span:first-child{flex:1}.hrb{white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--ink);padding:0 0 4px}
 .tbl.xt{table-layout:fixed;width:100%}.tbl.xt td,.tbl.xt th{padding:6px 2px;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbl.xt th{width:18.5%;font-size:11.5px}.tbl.xt .n{text-align:right;font-variant-numeric:tabular-nums}.tbl.xt td:first-child,.tbl.xt th:first-child{width:26%;font-weight:600;white-space:normal;font-size:11.5px;word-break:keep-all}.tbl.xt .note{font-size:10px;letter-spacing:-.2px}
 .tbr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}.tbr .k{width:86px;font-weight:600}.tbr .c{width:38px;color:var(--muted)}.tbr .w3{flex:1}.tbr .up{color:var(--up)}.tbr .gd{color:var(--good)}.tbr .dn{color:var(--down)}
 .catr{gap:8px}.catr .rbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
@@ -269,8 +273,6 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
     <button data-tab="home" class="on"><svg class="ic"><use href="#i-home"/></svg>홈</button>
     <button data-tab="write"><svg class="ic"><use href="#i-pen"/></svg>기록</button>
     <button data-tab="ana"><svg class="ic"><use href="#i-chart"/></svg>분석</button>
-    <button data-tab="rules"><svg class="ic"><use href="#i-book"/></svg>규칙</button>
-    <button data-tab="docs"><svg class="ic"><use href="#i-folder"/></svg>자료</button>
   </nav>
 </div>
 <div id="toast"></div>
@@ -279,7 +281,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.15.2200'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.17.2300'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -307,7 +309,7 @@ const DEFAULT_ALIAS = {'두에빌':'두산에너빌리티','두빌':'두산에�
 /* ================= 상태 ================= */
 const S = {
   st: {days: [], entries: [], journals: [], rules: []},
-  db: {days: new Map(), journals: new Map(), rules: new Map(), meta: new Map(), weeks: new Map()},
+  db: {days: new Map(), journals: new Map(), rules: new Map(), meta: new Map(), weeks: new Map(), swings: new Map()},
   days: [], byId: new Map(), byDate: new Map(), entByDay: new Map(), entByDate: new Map(), journals: new Map(), rules: [],
   aliases: {...DEFAULT_ALIAS}, codeByName: new Map(), itemStat: new Map(),
   tab: 'home', core: true, coreIds: new Set(), stacks: {home: [{v: 'home'}], write: [{v: 'write'}], ana: [{v: 'ana'}], rules: [{v: 'rules'}], docs: [{v: 'docs'}]},
@@ -338,6 +340,7 @@ function rebuild(){
   S.itemStat = new Map();
   for (const d of coreF(S.days)) { const dg = diag(d); for (const it of [...dg.good, ...dg.bad]) { const s = S.itemStat.get(it) || {n: 0, win: 0, pnl: 0}; s.n++; if (isW(d)) s.win++; s.pnl += d.pnl || 0; S.itemStat.set(it, s); } }
   if (S.days.length) START_YEAR = Math.min(...S.days.map(d => +d.d.slice(0, 4)));
+  S.swings = [...(S.db.swings || new Map())].filter(([, x]) => !x.deleted).map(([id, x]) => ({...x, id})).sort((a, b) => (b.sd || '9999').localeCompare(a.sd || '9999') || b.bd.localeCompare(a.bd));
 }
 const CORE_PCT = 0.05;
 const isCore = d => S.coreIds.has(d.id);
@@ -465,8 +468,8 @@ function summaryCard(ds, label, minN){
 
 /* ================= 저장(DB) ================= */
 /* ================= 이 폰에 저장 (앱: 클로드 저장소가 없을 때 localStorage) ================= */
-const LOCAL_KINDS = ['days', 'journals', 'rules', 'meta', 'weeks'];
-const KIND_LABEL = {days: '종목·일', journals: '일지', rules: '규칙', meta: '줄임말', weeks: '주간 정리'};
+const LOCAL_KINDS = ['days', 'journals', 'rules', 'meta', 'weeks', 'swings'];
+const KIND_LABEL = {days: '종목·일', journals: '일지', rules: '규칙', meta: '줄임말', weeks: '주간 정리', swings: '스윙'};
 const LS_OK = (() => { try { localStorage.setItem('tj-test', '1'); localStorage.removeItem('tj-test'); return true; } catch (e) { return false; } })();
 const localMode = () => !DB && S.dbState === 'local';
 const strOr = v => v == null || typeof v === 'string';
@@ -474,6 +477,7 @@ function okDoc(k, x){ // 깨진 기록이 화면을 망가뜨리지 않게
   if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
   if (x.deleted === true) return true;
   if (k === 'days') return typeof x.d === 'string' && typeof x.n === 'string';
+  if (k === 'swings') return typeof x.n === 'string' && typeof x.bd === 'string';
   if (k === 'journals') return ['body', 'mood', 'lead', 'rule'].every(f => strOr(x[f])) && (x.auto == null || Array.isArray(x.auto));
   if (k === 'weeks') return strOr(x.body);
   return true;
@@ -559,7 +563,7 @@ async function connect(){
     if (!db || !user) throw 0;
     const uid = await user.id();
     DB = db; BASE = 'data/users/' + uid + '/lists/';
-    for (const k of ['days', 'journals', 'rules', 'meta', 'weeks']) {
+    for (const k of LOCAL_KINDS) {
       db.collection(BASE + k).onSnapshot(snap => {
         clearTimeout(timer); S.dbState = 'on';
         const mp = S.db[k]; mp.clear(); for (const doc of snap.docs) mp.set(doc.id, doc.data());
@@ -831,7 +835,7 @@ VIEWS.home = () => {
     const ds = S.days.filter(d => d.n.includes(q) || d.d.includes(q) || (d.mr || '').includes(q) || (d.note || '').includes(q) || (S.journals.get(d.d)?.body || '').includes(q)).slice(0, 80);
     return {title: '매매일지', html: html + `<div class="card"><h2>검색 결과 <small>${ds.length >= 80 ? '80건까지' : ds.length + '건'}</small></h2>${ds.map(d => dayRow(d).replace('<div class="t">', `<div class="t"><span class="muted num">${d.d.slice(2)}</span> `)).join('') || '<div class="empty">없어요</div>'}</div>`};
   }
-  html += recentTradesCard(10) + monthEntryCard();
+  html += recentTradesCard(10) + monthEntryCard() + homeSwingCard() + homeRulesCard();
   return {title: '매매일지', html, right: `<button class="ib" data-go="more" aria-label="더보기">⋯</button>`};
 };
 /* 진입 시간: 직접 쓴 시간(tm) → 체결 기록의 첫 진입 시각 */
@@ -846,6 +850,97 @@ function tradeRows(xs){
     return `<tr><td><div style="font-weight:600">${esc(d.n)}</div><div class="note">${md(d.d)} (${wd(d.d)})${amtOf(d) ? ' · ' + won(amtOf(d)) : ''}</div></td><td class="n">${timeOf(d) || '<span class="note">–</span>'}</td>
       <td class="n"><b class="${cls(d.pnl)}">${d.pnl > 0 ? '+' : ''}${won(d.pnl || 0)}</b>${r != null ? `<div class="note">${r >= 0 ? '+' : ''}${r.toFixed(2)}%</div>` : ''}</td><td class="n">${ocb(o)}</td></tr>`; }).join('')}</table>`;
 }
+/* ===== 스윙(일봉) 기록 — 매수일→매도일, 보유일, 가격·수량·손익(수수료·세금 자동), 일봉 근거 ===== */
+const SW_WHY = ['5일선', '20일선', '60일선', '신고가', '돌파', '눌림', '거래량', '실적', '테마'];
+function holdDays(a, b){ if (!a) return null; let n = 0, d = a; const e = b || today(); while (d < e && n < 400) { d = addD(d, 1); const w = new Date(d + 'T00:00:00').getDay(); if (w && w < 6) n++; } return n; }
+function swCalc(x){
+  const c = x.sd && x.sp ? costOf({bp: x.bp, sp: x.sp, qty: x.qty}, x.sd) : null;
+  return c ? {pnl: Math.round(c.net), r: c.r, fee: c.fee, tax: c.tax} : null;
+}
+const swOut = x => { const c = swCalc(x); if (!c) return null; return c.r >= 0 ? 'w' : c.r >= -DRAW_PCT ? 'd' : 'l'; };
+const swAsDay = x => { const c = swCalc(x); return {id: 'sw-' + x.id, d: x.sd, n: x.n, bp: +x.bp, sp: +x.sp, qty: +x.qty, pnl: c ? c.pnl : 0, sw: x}; };
+const swClosed = () => (S.swings || []).filter(x => x.sd && x.sp);
+const swOpenL = () => (S.swings || []).filter(x => !x.sd || !x.sp);
+function swLast(x){ const m = S.mkLast; if (!m || !m.rows) return null; const k = nmz(x.n), r = m.rows[k]; return r ? {cl: r, d: m.d} : null; }
+async function syncLatest(){ // 보유 중 평가용: 가장 최근 장마감 종가
+  if (S.mlBusy || !swOpenL().length) return; S.mlBusy = true;
+  try {
+    const old = ls.get('tj-mklast', null); if (old && !S.mkLast) S.mkLast = old;
+    if (old && old.at > Date.now() - 3 * 3600e3) return;
+    const ix = await (await fetch(MKT_BASE + 'index.json', {cache: 'no-store'})).json(); const d = (ix.days || []).at(-1); if (!d) return;
+    const j = await (await fetch(MKT_BASE + d + '.json', {cache: 'no-store'})).json(); const ci = j.cols.indexOf('cl'), ni = j.cols.indexOf('n');
+    S.mkLast = {d, at: Date.now(), rows: Object.fromEntries(j.s.map(a => [nmz(a[ni]), a[ci]]))}; ls.set('tj-mklast', S.mkLast); render();
+  } catch (e) {} finally { S.mlBusy = false; }
+}
+function swRow(x){
+  const c = swCalc(x), o = swOut(x), hd = holdDays(x.bd, x.sd), last = !x.sd ? swLast(x) : null;
+  const ev = last && x.bp && x.qty ? (last.cl - x.bp) * x.qty : null;
+  return `<button class="lrow swr" data-go="swing" data-id="${esc(x.id)}"><div class="rbody"><div class="t"><b>${esc(x.n)}</b> <span class="note">${md(x.bd)}${x.sd ? ' → ' + md(x.sd) : ' 매수'} · ${hd === 0 ? '당일' : (x.sd ? '' : '보유 ') + hd + '일'}</span></div>
+    <div class="s">${won(+x.bp)}${x.sp ? ' → ' + won(+x.sp) : ''} · ${won(+x.qty)}주${x.why ? ' · ' + esc(x.why) : ''}</div></div>
+    <div class="swv">${c ? `<b class="${cls(c.pnl)}">${man(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div>${ocb(o)}` : ev != null ? `<b class="${cls(ev)}">${man(ev)}</b><div class="note">평가 · ${md(last.d)} 종가</div>` : '<span class="note">보유 중</span>'}</div></button>`;
+}
+function swingPage(){
+  const op = swOpenL(), cl = swClosed().sort((a, b) => b.sd.localeCompare(a.sd)), y = today().slice(0, 4), cy = cl.filter(x => x.sd.startsWith(y));
+  const r = {w: 0, d: 0, l: 0}; let p = 0; for (const x of cy) { r[swOut(x)]++; p += swCalc(x).pnl; }
+  const lim = S.swAll ? cl.length : 30;
+  return `<div class="card"><div class="row"><div style="flex:1"><b style="font-size:16px">일봉 · 스윙</b><div class="note" style="margin-top:2px">보유 중 ${op.length} · ${y}년 매도 ${cy.length}건${cy.length ? ` · <span class="up">${r.w}승</span> <span class="gd">${r.d}무</span> <span class="dn">${r.l}패</span> · <b class="${cls(p)}">${man(p)}</b>` : ''}</div></div><button class="btn primary" style="min-height:40px;padding:6px 14px" data-act="swNew">+ 스윙</button></div></div>
+    ${op.length ? `<div class="card"><h2>보유 중 <small>${op.length}종목</small></h2>${op.map(swRow).join('')}</div>` : ''}
+    <div class="card"><h2>매도 완료 <small>${cl.length}건</small></h2>${cl.slice(0, lim).map(swRow).join('') || '<div class="note">아직 없어요. + 스윙으로 매수일·매수가부터 적어 두고, 팔면 매도일·매도가를 채워요.</div>'}${cl.length > lim ? `<button class="btn" style="width:100%;margin-top:8px" data-act="swAll">전체 ${cl.length}건 보기</button>` : ''}</div>`;
+}
+VIEWS.swing = ({id}) => {
+  const x = (S.swings || []).find(z => z.id === id) || S.swNew || {id, n: '', bd: today(), bp: '', qty: '', sd: '', sp: '', why: '', memo: ''};
+  const f = (k, lab, ph, typ = 'text', mode) => `<label class="f">${lab}<input class="in" ${typ === 'num' ? `data-sk="${k}" inputmode="numeric"` : `id="sw_${k}" type="${typ}"`} value="${esc(typ === 'num' ? commify(x[k] ?? '') : (x[k] ?? ''))}" placeholder="${ph}"></label>`;
+  return {title: (S.swings || []).some(z => z.id === id) ? '스윙 고치기' : '스윙 추가', html: `<div class="card swf">
+    ${f('n', '종목', '예: SK하이닉스')}
+    <div class="g2">${f('bd', '매수일', '', 'date')}${f('bp', '매수가', '0', 'num')}</div>
+    ${f('qty', '수량', '0', 'num')}
+    <div class="g2">${f('sd', '매도일 (안 팔았으면 비움)', '', 'date')}${f('sp', '매도가', '0', 'num')}</div>
+    <div id="swCalc" class="note" style="margin:8px 0 2px;font-size:13.5px">${swCalcLine(x)}</div>
+    ${f('why', '일봉 근거', '예: 20일선 눌림 · 거래량 증가')}
+    <div class="chips" style="margin:6px 0 0">${SW_WHY.map(w => `<button class="chip" data-act="swWhy" data-w="${w}">${w}</button>`).join('')}</div>
+    <label class="f" style="margin-top:10px">메모<textarea id="sw_memo" style="min-height:110px" placeholder="왜 샀고, 어떻게 팔았나">${esc(x.memo || '')}</textarea></label>
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-act="swSave" data-id="${esc(id)}">저장</button>${(S.swings || []).some(z => z.id === id) ? `<span class="sp"></span><button class="btn danger" data-act="swDel" data-id="${esc(id)}">${S.swDelArm === id ? '한 번 더 누르면 삭제' : '삭제'}</button>` : ''}</div></div>`};
+};
+function swForm(){ const g = k => (document.getElementById('sw_' + k)?.value || '').trim(), v = k => numv(document.querySelector(`[data-sk="${k}"]`)?.value);
+  return {n: g('n'), bd: g('bd'), bp: v('bp'), qty: v('qty'), sd: g('sd'), sp: v('sp'), why: g('why'), memo: document.getElementById('sw_memo')?.value || ''}; }
+function swCalcLine(x){
+  const c = swCalc(x); if (c) return `손익 <b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}원</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 보유 ${holdDays(x.bd, x.sd)}일`;
+  return x.bp && x.qty ? `매수 금액 ${won(+x.bp * +x.qty)}원 · 보유 ${holdDays(x.bd, null) ?? 0}일째 · 팔면 매도일·매도가를 채워요` : '매수가·수량을 넣으면 금액이 나와요';
+}
+async function swSave(id){
+  const x = swForm();
+  if (!x.n || !x.bd || !x.bp || !x.qty) return toast('종목·매수일·매수가·수량은 꼭 넣어 주세요');
+  if (x.sd && !x.sp) return toast('매도일을 넣었으면 매도가도 넣어 주세요');
+  if (x.sd && x.sd < x.bd) return toast('매도일이 매수일보다 빨라요');
+  const c = swCalc(x);
+  if (await put('swings', id, {...x, pnl: c ? c.pnl : null, updated: Date.now()})) { S.swNew = null; toast('저장했어요'); back(); syncLatest(); }
+}
+/* 분석: 스윙 */
+function swingAna(){
+  const cl = swClosed().filter(x => inPer(x.sd)), ds = cl.map(swAsDay), op = swOpenL();
+  if (!cl.length && !op.length) return '<div class="empty">스윙 기록이 아직 없어요. 기록 탭 [일봉 · 스윙]에서 + 스윙으로 적어요.</div>';
+  const r = {w: 0, d: 0, l: 0}; for (const x of cl) r[swOut(x)]++;
+  const p = sumP(ds), hd = cl.map(x => holdDays(x.bd, x.sd)), avgH = hd.length ? hd.reduce((a, b) => a + b, 0) / hd.length : null;
+  const W = ds.filter(d => swOut(d.sw) === 'w'), L = ds.filter(d => swOut(d.sw) === 'l');
+  const hb = x => { const h = holdDays(x.sw.bd, x.sw.d || x.sw.sd); return h === 0 ? '당일' : h <= 2 ? '1~2일' : h <= 5 ? '3~5일' : h <= 10 ? '6~10일' : '11일 이상'; };
+  const whyK = d => (d.sw.why || '').split(/[·,/]| {2,}/).map(t => t.trim()).filter(Boolean);
+  const months = group(ds, d => d.d.slice(0, 7)).sort((a, b) => a.k.localeCompare(b.k)).slice(-12);
+  return `<div class="card"><h2>스윙 성적 <small>매도 기준</small></h2>
+    <div class="r10s"><span>매도 <b>${cl.length}</b>건</span><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>손익 <b class="${cls(p)}">${man(p)}</b></span></div>
+    <div class="avgs"><div><span>평균 보유</span><b>${avgH != null ? avgH.toFixed(1) + '일' : '–'}</b></div><div><span>평균 익절</span><b class="up">${W.length ? man(sumP(W) / W.length) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? man(sumP(L) / L.length) : '–'}</b></div></div></div>
+    ${cl.length ? `<div class="card"><h2>보유 기간별</h2>${bars(group(ds, hb), ['당일', '1~2일', '3~5일', '6~10일', '11일 이상'])}</div>
+    <div class="card"><h2>일봉 근거별 <small>근거에 쓴 말 기준</small></h2>${bars(group(ds, whyK))}</div>
+    <div class="card"><h2>월별 손익</h2>${bars(months, months.map(m => m.k))}</div>` : ''}
+    ${op.length ? `<div class="card"><h2>보유 중 <small>${op.length}종목</small></h2>${op.map(swRow).join('')}</div>` : ''}`;
+}
+/* 홈 맨 아래: 내 규칙 — 대제목을 누르면 상세가 펼쳐짐, 추가·삭제 */
+function homeRulesCard(){
+  const rs = S.rules || [], open = S.hrOpen || (S.hrOpen = new Set());
+  return `<div class="card"><div class="row"><h2 style="margin:0">내 규칙</h2><span class="sp"></span><button class="btn" style="min-height:34px;padding:4px 12px" data-act="rAdd">+ 추가</button></div>
+    ${rs.map(r => { const on = open.has(r.id); return `<div class="hr${r.c ? ' cl-' + r.c : ''}"><button class="hrt" data-act="hrTog" data-id="${esc(r.id)}"><span>${esc(r.t)}</span><span class="note">${on ? '접기' : '보기'}</span></button>
+      ${on ? `<div class="hrb">${r.b ? esc(r.b) : '<span class="note">상세가 비어 있어요</span>'}</div><div class="row" style="gap:6px;margin:6px 0 4px"><button class="btn" style="min-height:32px;padding:3px 12px;font-size:13px" data-go="rule" data-id="${esc(r.id)}">고치기</button><button class="btn danger" style="min-height:32px;padding:3px 12px;font-size:13px" data-act="hrDel" data-id="${esc(r.id)}">${S.hrDelArm === r.id ? '한 번 더 누르면 삭제' : '삭제'}</button></div>` : ''}</div>`; }).join('') || '<div class="note" style="margin-top:8px">+ 추가로 대제목과 상세를 적어요</div>'}</div>`;
+}
+function homeSwingCard(){ const op = swOpenL(); if (!op.length) return ''; return `<div class="card"><h2>스윙 보유 중 <small>${op.length}종목</small></h2>${op.map(swRow).join('')}</div>`; }
 /* ===== 장마감 시세 연결 =====
    매일 20시 넘어 GitHub에 쌓이는 전 종목 시세(market/YYYY-MM-DD.json, 공개 데이터)를 받아
    새로 쓴 기록에도 마감 거래대금·등락률·시가·고가·저가를 종목 이름으로 붙인다. 받은 건 이 폰에 남김(tj-mk). */
@@ -1046,7 +1141,7 @@ function ruleStats(x){
 /* 규칙 탭 삭제 모드: ✕를 누르면 바로 안 보이고, '저장'을 눌러야 완전히 지워진다(되살리기 없음).
    기록 버튼은 그 박스를 맨 아래 '기록해 둔 것'에 복사해 남긴다(원래 박스는 그대로) */
 const RCOL = [['', '없음'], ['r', '빨강'], ['o', '주황'], ['y', '노랑'], ['g', '초록'], ['b', '파랑'], ['p', '보라']];
-const rDel = () => !!S.rDelMode && S.tab === 'rules';
+const rDel = () => !!S.rDelMode && cur().v === 'rules';
 const pend = k => !!(rDel() && S.rPend && S.rPend.has(k));
 const xBtn = (k, lab) => `<button class="rx" data-act="rX" data-k="${esc(k)}" aria-label="${esc(lab || '지우기')}">✕</button>`;
 const archOf = () => { const a = S.db.meta.get('ruleArch'); return Array.isArray(a?.items) ? a.items : []; };
@@ -1226,18 +1321,24 @@ function calendarHtml(){
         const r = wld(x), s = gl(x);
         body = `${s.g > 0 ? `<b class="up">${man(s.g)}</b>` : ''}${s.l < 0 ? `<b class="dn">${man(s.l)}</b>` : ''}<span class="wl">${tradesOf(x)}진입</span><span class="wl"><span class="w">${r.w}</span>·<span class="d">${r.d}</span>·<span class="l">${r.l}</span></span>`;
       }
-      cells += `<button class="${x.length || j ? 'has' : ''} ${dt === S.draft?.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${body}${j ? '<i></i>' : ''}</button>`;
+      const swB = (S.swings || []).filter(z => z.bd === dt), swS = (S.swings || []).filter(z => z.sd === dt && z.sp);
+      if (swS.length) { const sp = swS.reduce((a, z) => a + (swCalc(z)?.pnl || 0), 0); body += `<span class="swt">스윙 ${manC(sp)}</span>`; }
+      if (swB.length) body += `<span class="swb">스윙 매수${swB.length > 1 ? ' ' + swB.length : ''}</span>`;
+      cells += `<button class="${x.length || j || swB.length || swS.length ? 'has' : ''} ${dt === S.draft?.date ? 'sel' : ''} ${dt === td ? 'td' : ''}" data-act="loadDate" data-d="${dt}"><span class="dn0">${+dt.slice(8)}</span>${body}${j ? '<i></i>' : ''}</button>`;
     }
     cur = addD(cur, 7);
   }
   const ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds), sm = gl(ds), rr = wld(ds);
   const prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
   const l10 = [...S.days].sort((a, b) => a.d.localeCompare(b.d)).slice(-10), r10 = wld(l10);
-  const sumLine = ds.length ? `<div class="calsum"><div><span class="${sm.g ? 'up' : 'note'}">익절 <b>${man(sm.g)}</b></span> · <span class="${sm.l ? 'dn' : 'note'}">손실 <b>${man(sm.l)}</b></span></div><div><b>${tradesOf(ds)}진입</b> · <span class="up">익절 ${rr.w}</span> · <span class="gd">본절 ${rr.d}</span> · <span class="dn">손절 ${rr.l}</span></div></div>` : `<div class="calsum note">이 달은 기록이 없어요</div>`;
+  const swm = (S.swings || []).filter(z => z.sd && z.sp && z.sd.startsWith(m)), swp = swm.reduce((a, z) => a + (swCalc(z)?.pnl || 0), 0);
+  const swLine = swm.length ? `<div class="swl">스윙 매도 <b>${swm.length}</b>건 · <b>${man(swp)}</b></div>` : '';
+  const sumLine0 = ds.length ? `<div class="calsum"><div><span class="${sm.g ? 'up' : 'note'}">익절 <b>${man(sm.g)}</b></span> · <span class="${sm.l ? 'dn' : 'note'}">손실 <b>${man(sm.l)}</b></span></div><div><b>${tradesOf(ds)}진입</b> · <span class="up">익절 ${rr.w}</span> · <span class="gd">본절 ${rr.d}</span> · <span class="dn">손절 ${rr.l}</span></div></div>` : `<div class="calsum note">이 달은 분봉 기록이 없어요</div>`;
+  const sumLine = sumLine0 + swLine;
   return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><button class="cyb" data-act="calY" aria-label="연도 바꾸기">${y}년</button><b>${mo}월</b>${ds.length ? `<span class="calwl"><span class="w">${rr.w}승</span> <span class="d">${rr.d}무</span> <span class="l">${rr.l}패</span></span>` : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달" ${next > td.slice(0, 7) ? 'disabled' : ''}><svg class="ic"><use href="#i-chev"/></svg></button></div>
     ${S.calPick ? monthPickHtml(y, m) : ''}${sumLine}
     <div class="cal">${['월', '화', '수', '목', '금'].map(w => `<div class="wh">${w}</div>`).join('')}${cells}</div>
-    <div class="note" style="margin-top:8px">칸 숫자: 위 빨강 익절 합 · 파랑 손실 합(본절의 작은 마이너스 포함) · 진입 횟수 · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
+    <div class="note" style="margin-top:8px">칸 숫자: 위 빨강 익절 합 · 파랑 손실 합(본절의 작은 마이너스 포함) · 진입 횟수 · <span class="swk">보라 = 일봉 스윙</span>(매도일에 손익) · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
 }
 function fitCal(){
   document.querySelectorAll('.cal button b, .mp .num').forEach(el => {
@@ -1399,8 +1500,10 @@ function dayPage(d){
 VIEWS.write = () => {
   if (!S.book) S.book = 'toc'; // 기록 탭 기본 화면은 달력(목차)
   const p = S.book;
+  const seg = `<div class="seg"><button class="${S.recMode !== 'swing' ? 'on' : ''}" data-act="recMode" data-m="day">분봉 · 당일</button><button class="${S.recMode === 'swing' ? 'on' : ''}" data-act="recMode" data-m="swing">일봉 · 스윙</button></div>`;
+  if (S.recMode === 'swing') return {title: '매매일지', html: seg + calendarHtml() + swingPage()};
   const html = p === 'toc' ? tocPage() : p.t === 'week' ? weekPage(p.mon) : dayPage(p.d);
-  return {title: '매매일지', html};
+  return {title: '매매일지', html: (p === 'toc' ? seg : '') + html};
 };
 /* 장 넘기기: 안 저장한 내용이 있으면 저장하고 넘김 */
 async function bookTurn(to){
@@ -1459,16 +1562,19 @@ function bars(gs, order, top = 5){
 const cntKey = d => { if (!d.ms) return null; const c = entryCount(d); return c === 1 ? '1회' : c === 2 ? '2회' : '3회 이상'; };
 const sizeKey = d => { const s = maxSize(d); return s == null ? null : s <= 0.6 ? '0.6 이하' : s <= 1.0 ? '1.0' : s <= 1.5 ? '1.5' : '2.0 이상'; };
 VIEWS.ana = () => {
+  const aseg = `<div class="seg"><button class="${S.anaMode !== 'swing' ? 'on' : ''}" data-act="anaMode" data-m="day">당일</button><button class="${S.anaMode === 'swing' ? 'on' : ''}" data-act="anaMode" data-m="swing">스윙</button></div>`;
+  const docsBtn = `<button class="card tap lrow" data-go="docs" style="width:100%"><div class="rbody"><div class="t"><b>자료</b></div><div class="s">연도별 트레이딩 정리 · 매매 분석 결론 · 종목 리서치</div></div>${chev}</button>`;
   const all = S.days.filter(d => inPer(d.d)), ds = coreF(all), es = coreE(S.st.entries.filter(e => inPer(e.d)));
   const chips = `<div class="chips"><button class="chip ${S.core ? 'on' : ''}" data-act="core">${S.core ? '핵심 매매만 ✓' : '핵심 매매만'}</button>${[['all', '전체'], ['r90', '최근 90일'], ...yearsOf().map(y => [y, y + '년'])].map(([k, l]) => `<button class="chip ${S.period === k ? 'on' : ''}" data-per="${k}">${l}</button>`).join('')}</div>`;
-  if (!ds.length) return {title: '분석', html: memoCard(true) + chips + '<div class="empty">이 기간에 기록이 없어요.</div>'};
+  if (S.anaMode === 'swing') return {title: '분석', html: aseg + chips.replace(/<button class="chip[^"]*" data-act="core">[^<]*<\/button>/, '') + swingAna() + docsBtn};
+  if (!ds.length) return {title: '분석', html: aseg + memoCard(true) + chips + '<div class="empty">이 기간에 기록이 없어요.</div>' + docsBtn};
   const p = sumP(ds);
   const a30 = anchorMinus(30), a120 = anchorMinus(120), rec = coreF(S.days.filter(d => d.d > a30)), old = coreF(S.days.filter(d => d.d <= a30 && d.d > a120));
   const rate = (x, f) => x.length ? x.filter(f).length / x.length : null;
   const M = [['승률', x => { const r = wld(x); return r.w + r.l ? r.w / (r.w + r.l) : null; }, true], ['비주도주 비율', x => rate(x, d => d.g === '잡주(비주도)'), false], ['고가권·최고가 부근 매수 비율', x => rate(x.filter(d => d.pos != null), d => d.pos >= 0.8), false], ['시가 아래 진입 비율', x => rate(x.filter(d => norm(d).open), d => norm(d).open === '시가 아래(회복 전)'), false], ['2회 이상 진입 비율', x => rate(x.filter(d => d.ms), d => entryCount(d) >= 2), false]];
   const fm = v => v == null ? '–' : Math.round(v * 100) + '%';
   const months = group(ds, d => d.d.slice(0, 7)).sort((a, b) => a.k.localeCompare(b.k)).slice(-24);
-  return {title: '분석', html: memoCard(true) + chips + `<div class="note" style="margin:-4px 2px 10px">${S.core ? `핵심 매매 = 그 달 손익 규모의 5% 이상을 차지한 매매 · ${ds.length}건 / 전체 ${all.length}건 · 짤짤이 제외` : `전체 ${all.length}건`}</div><div class="card"><div class="muted">${S.period === 'all' ? '전체 기간' : S.period === 'r90' ? '최근 90일' : S.period + '년'} 순손익 ${S.core ? '(핵심 매매)' : ''}</div><div class="big num ${cls(p)}">${man(p)}</div>${kpis(ds)}</div>
+  return {title: '분석', html: aseg + memoCard(true) + chips + `<div class="note" style="margin:-4px 2px 10px">${S.core ? `핵심 매매 = 그 달 손익 규모의 5% 이상을 차지한 매매 · ${ds.length}건 / 전체 ${all.length}건 · 짤짤이 제외` : `전체 ${all.length}건`}</div><div class="card"><div class="muted">${S.period === 'all' ? '전체 기간' : S.period === 'r90' ? '최근 90일' : S.period + '년'} 순손익 ${S.core ? '(핵심 매매)' : ''}</div><div class="big num ${cls(p)}">${man(p)}</div>${kpis(ds)}</div>
   ${S.macro ? `<div class="memo" style="margin-bottom:12px">${macroMemoLine()}</div>` : ''}${entryAnaCard(ds)}
   ${summaryCard(all, '이 기간은')}
   <div class="card"><h2>개선 추적 <small>최근 30일 vs 그 전 90일 · 기준 ${S.days[0]?.d || ''}</small></h2><table class="tbl"><tr><th style="width:auto">지표</th><th class="n" style="width:auto">최근 30일</th><th class="n" style="width:auto">이전 90일</th><th class="n" style="width:auto"></th></tr>
@@ -1493,7 +1599,7 @@ VIEWS.ana = () => {
   <div class="sub"><h2>고점 셋업 <small>진입 단위</small></h2>${bars(group(es, e => e.su))}</div>
   </div></details>
   <div class="card"><h2>주별 손익 <small>최근 20주 중 큰 5주</small></h2>${(() => { const wk = group(ds, d => monOf(d.d)).sort((a, b) => a.k.localeCompare(b.k)).slice(-20).map(g => ({...g, k: g.k.slice(2, 4) + '년 ' + weekName(g.k)})); return bars(wk, wk.map(g => g.k)); })()}</div>
-  <div class="card"><h2>월별 손익 <small>큰 5달</small></h2>${bars(months, months.map(m => m.k))}</div>`};
+  <div class="card"><h2>월별 손익 <small>큰 5달</small></h2>${bars(months, months.map(m => m.k))}</div>${docsBtn}`};
 };
 
 /* ---------- 규칙 ---------- */
@@ -1666,6 +1772,7 @@ VIEWS.ritem = ({g, id}) => {
 /* ---------- 더보기 ---------- */
 VIEWS.more = () => ({title: '더보기', html: `<div class="card">${[['table', '표 붙여넣기 (엑셀)', '체결·지표 데이터를 표째로 붙여넣어 한 번에 등록'], ['import', '복기 메모 가져오기', '월별 txt를 붙여넣어 일지로 등록 (지난 메모 등)'], ['alias', '줄임말 사전', '한미 = 한미반도체 같은 줄임말'], ['export', '내보내기', '종목·일, 일지를 CSV로'], ['backup', '백업', '백업 파일 내보내기 · 백업 불러오기 (이 폰에 저장한 기록)'], ['about', '데이터 안내', '기본 데이터와 진단 기준']]
   .map(([k, a, b]) => `<button class="lrow" data-go="sub" data-k="${k}"><div><div class="t">${a}</div><div class="s">${b}</div></div>${chev}</button>`).join('')}</div>
+  <div class="card"><button class="lrow" data-go="rules"><div><div class="t">규칙 화면 (브리핑 · 장 시작 전 · 기록해 둔 것)</div><div class="s">예전 규칙 탭 — 삭제 모드도 여기서</div></div>${chev}</button><button class="lrow" data-go="docs"><div><div class="t">자료</div><div class="s">트레이딩 정리 폴더 요약</div></div>${chev}</button></div>
   ${(() => { const nv = nativeVer(); return `<div class="card"><h2>앱 <small>앱 버전 ${esc(nv || APP_VERSION)}</small></h2>
     <button class="lrow" data-act="appUpdate"><div><div class="t">업데이트 확인</div><div class="s">새 화면이 있으면 받아요. 기록은 그대로예요</div></div>${chev}</button>
     <button class="lrow" data-act="appRollback"><div><div class="t">기본 버전으로 되돌리기</div><div class="s">업데이트 뒤 이상하면 앱에 들어 있던 화면으로</div></div>${chev}</button>
@@ -1820,6 +1927,15 @@ document.addEventListener('click', async e => {
   if (act === 'addItem') { S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); keepDraft(); const ins = document.querySelectorAll('[data-ik=name]'); ins[ins.length - 1]?.focus(); return; }
   if (act === 'delItem') { S.draft.items.splice(+ds.i, 1); if (!S.draft.items.length) S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
   if (act === 'save') { await saveDraft(b); syncMarket(); return; }
+  if (act === 'recMode') { S.recMode = ds.m; ls.set('tj-recmode', ds.m); if (ds.m === 'swing') syncLatest(); return render(); }
+  if (act === 'anaMode') { S.anaMode = ds.m; return render(); }
+  if (act === 'swNew') { S.swNew = null; return go({v: 'swing', id: 'sw-' + Date.now().toString(36)}); }
+  if (act === 'swAll') { S.swAll = true; return render(); }
+  if (act === 'swWhy') { const e = document.getElementById('sw_why'); if (e) { e.value = e.value.trim() ? e.value.trim() + ' · ' + ds.w : ds.w; } return; }
+  if (act === 'swSave') return swSave(ds.id);
+  if (act === 'swDel') { if (S.swDelArm !== ds.id) { S.swDelArm = ds.id; setTimeout(() => { if (S.swDelArm === ds.id) { S.swDelArm = null; render(); } }, 3000); return render(); } S.swDelArm = null; if (await put('swings', ds.id, {deleted: true})) { toast('삭제했어요'); back(); } return; }
+  if (act === 'hrTog') { const o = S.hrOpen || (S.hrOpen = new Set()); o.has(ds.id) ? o.delete(ds.id) : o.add(ds.id); return render(); }
+  if (act === 'hrDel') { if (S.hrDelArm !== ds.id) { S.hrDelArm = ds.id; setTimeout(() => { if (S.hrDelArm === ds.id) { S.hrDelArm = null; render(); } }, 3000); return render(); } S.hrDelArm = null; if (await put('rules', ds.id, {deleted: true})) toast('삭제했어요'); return render(); }
   if (act === 'reload') { ls.del('tj-draft'); loadDraft(S.draft.date); return render(); }
   if (act === 'loadDate') { return bookTurn({t: 'day', d: ds.d}); }
   if (act === 'bookGo') { const to = bookNav(S.book || bookStart(), +ds.dir); if (to) { const v = $('#view'); await bookTurn(to); v.classList.remove('turnL', 'turnR'); void v.offsetWidth; v.classList.add(+ds.dir > 0 ? 'turnL' : 'turnR'); } return; }
@@ -1935,6 +2051,7 @@ document.addEventListener('input', e => {
   const t = e.target, ds = t.dataset;
   if (t.id === 'q') { S.q = t.value; render(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
   if (t.id === 'dq') { S.dq = t.value; render(); const q = $('#dq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
+  if (ds.sk || (t.id || '').startsWith('sw_')) { if (ds.sk) fmtInput(t); const c = $('#swCalc'); if (c) c.innerHTML = swCalcLine(swForm()); return; }
   if (!S.draft) return;
   if (ds.mx) { if (!S.draft.mx || typeof S.draft.mx !== 'object') S.draft.mx = {}; S.draft.mx[ds.mx] = t.value; keepDraft(); const pv = $('#mxPrev'); if (pv) pv.innerHTML = manualPreview(S.draft.mx); return; }
   if (ds.dk) {
@@ -1960,7 +2077,9 @@ async function load(){
   const mc = ls.get('tj-macro', null); if (okMacro(mc)) S.macro = mc; // 지난번에 받은 시황 먼저
   loadLocal(); rebuild(); S.ready = true; loadDraft(today()); render(); connect();
   try { window.MaemaeApp && MaemaeApp.ready && MaemaeApp.ready(APP_VERSION); } catch (e) {}
+  S.recMode = ls.get('tj-recmode', 'day'); S.mkLast = ls.get('tj-mklast', null);
   setTimeout(syncMarket, 2500); // 새 기록에 장마감 시세 붙이기
+  setTimeout(syncLatest, 3500); // 스윙 보유 중 평가용 종가
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMarket(); });
   setTimeout(dailyBackup, 1500); // 앱: 화면이 떴다고 알림 (안 오면 앱이 기본 버전으로 되돌림)
   loadMacro().then(onMacro, () => {}); // 시황은 기다리지 않고 따로 받음
