@@ -209,6 +209,14 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .cal button.dw.sel{background:color-mix(in srgb,var(--up) 13%,var(--panel))}.cal button.dl.sel{background:color-mix(in srgb,var(--down) 13%,var(--panel))}.cal button.dsw.sel{background:color-mix(in srgb,var(--swy) 30%,var(--panel))}
 .cal .swp{font-size:11.5px}
 .swmt{margin-top:10px}.swmt .note{font-size:11.5px}
+.tform .tfh,.tform .tfr{display:grid;gap:5px}.tform .t1{grid-template-columns:1.35fr .8fr 1.25fr}.tform .t2{grid-template-columns:1fr 1fr .8fr}
+.tform .tfh{font-size:11.5px;color:var(--muted);margin-top:6px}.tform .tfh small{font-size:10.5px}.tform .tfr{margin-top:2px}
+.tform.editing{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px}
+.tlist{margin-top:14px;border-top:2px solid var(--ink)}.tsum{padding:9px 0 4px;font-size:13.5px;gap:6px;flex-wrap:wrap}
+.tl{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:8px 0}.tl.ed{background:var(--accent-soft);border-radius:8px}
+.tl .tlb{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.tl .tlb b{font-size:15px}
+.tl .tlv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tl .tlo{min-width:38px;text-align:center}
+.tlx{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;min-width:36px;height:36px;font-size:18px;padding:0 6px}.tlx.arm{color:#fff;background:var(--up);border-color:var(--up);font-size:12px;font-weight:700}
 .swst{background:color-mix(in srgb,var(--swy) 26%,var(--panel));border-color:color-mix(in srgb,var(--swy) 70%,var(--line));color:var(--ink);font-weight:700}
 .swcard{border-left:4px solid var(--swy)}.swd{border-top:1px solid var(--line);padding:10px 0}.swd:first-of-type{border-top:0}.swd .rbody{text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}.swd .t{font-size:15px}
 .swend{margin-top:8px;min-height:36px;padding:4px 16px;font-size:13.5px;font-weight:700;border-color:color-mix(in srgb,var(--swy) 70%,var(--line))}
@@ -226,13 +234,13 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .note input.fee{width:58px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--panel);color:var(--ink);font-size:12px;text-align:right}
 .cal .wl{font-size:10px;line-height:1.1;color:var(--muted);white-space:nowrap}.cal .wl .w{color:var(--up)}.cal .wl .l{color:var(--down)}.cal .wl .d{color:var(--good)}
 .calh b{white-space:nowrap}
-.irow .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-align:right}.irow .ii[data-ik=name]{text-align:left}.irow .ii[data-ik=tm],.irow .ii[data-ik=cnt]{padding-left:3px;padding-right:3px;text-align:center;letter-spacing:-.4px}
-.irow .ii[data-ik=bp]{background:color-mix(in srgb,var(--up) 9%,var(--panel));border-color:color-mix(in srgb,var(--up) 28%,var(--line))}
-.irow .ii[data-ik=sp]{background:color-mix(in srgb,var(--down) 9%,var(--panel));border-color:color-mix(in srgb,var(--down) 28%,var(--line))}
-.irow .ii.tw{background:color-mix(in srgb,var(--up) 11%,var(--panel));border-color:color-mix(in srgb,var(--up) 35%,var(--line));color:var(--up)}
-.irow .ii.tl{background:color-mix(in srgb,var(--down) 11%,var(--panel));border-color:color-mix(in srgb,var(--down) 35%,var(--line));color:var(--down)}
-.irow .ii.td{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 35%,var(--line));color:var(--good)}
-.irow .ii.tw::placeholder{color:color-mix(in srgb,var(--up) 70%,transparent)}.irow .ii.tl::placeholder{color:color-mix(in srgb,var(--down) 70%,transparent)}.irow .ii.td::placeholder{color:color-mix(in srgb,var(--good) 70%,transparent)}
+:is(.irow,.tform) .ii{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 6px;background:var(--panel);color:var(--ink);font-size:15px;min-height:42px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-align:right}:is(.irow,.tform) .ii[data-ik=name]{text-align:left}:is(.irow,.tform) .ii[data-ik=tm],:is(.irow,.tform) .ii[data-ik=cnt]{padding-left:3px;padding-right:3px;text-align:center;letter-spacing:-.4px}
+:is(.irow,.tform) .ii[data-ik=bp]{background:color-mix(in srgb,var(--up) 9%,var(--panel));border-color:color-mix(in srgb,var(--up) 28%,var(--line))}
+:is(.irow,.tform) .ii[data-ik=sp]{background:color-mix(in srgb,var(--down) 9%,var(--panel));border-color:color-mix(in srgb,var(--down) 28%,var(--line))}
+:is(.irow,.tform) .ii.tw{background:color-mix(in srgb,var(--up) 11%,var(--panel));border-color:color-mix(in srgb,var(--up) 35%,var(--line));color:var(--up)}
+:is(.irow,.tform) .ii.tl{background:color-mix(in srgb,var(--down) 11%,var(--panel));border-color:color-mix(in srgb,var(--down) 35%,var(--line));color:var(--down)}
+:is(.irow,.tform) .ii.td{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 35%,var(--line));color:var(--good)}
+:is(.irow,.tform) .ii.tw::placeholder{color:color-mix(in srgb,var(--up) 70%,transparent)}:is(.irow,.tform) .ii.tl::placeholder{color:color-mix(in srgb,var(--down) 70%,transparent)}:is(.irow,.tform) .ii.td::placeholder{color:color-mix(in srgb,var(--good) 70%,transparent)}
 .gd{color:var(--good)}
 .cal button b{display:block;max-width:100%;overflow:hidden;text-align:center;line-height:1.15}
 .cal button{min-height:84px;padding:5px 2px}
@@ -248,7 +256,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .mp .num{font-size:11.5px;white-space:nowrap;display:block;max-width:100%;overflow:hidden;text-align:center}.mp .wl{font-size:10px;color:var(--muted)}
 .calwl{font-size:12px;margin:0 6px;white-space:nowrap}.calwl .w{color:var(--up)}.calwl .d{color:var(--good)}.calwl .l{color:var(--down)}
 .irow .ix{border:0;background:none;color:var(--muted);font-size:22px;min-height:42px;width:100%;padding:0}
-@media (max-width:400px){.irow .ii{font-size:14px;padding:7px 5px}}
+@media (max-width:400px){:is(.irow,.tform) .ii{font-size:14px;padding:7px 5px}}
 .jg{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:5px;margin-left:6px}.jg.g{background:var(--good-soft);color:var(--good)}.jg.b{background:var(--bad-soft);color:var(--up)}
 .empty{padding:28px 8px;text-align:center;color:var(--muted);line-height:1.7}
 .memo{--ln:light-dark(#eadf9a,#4b4520);background:light-dark(#fff8c5,#34301a);border:1px solid light-dark(#eee08c,#4b4520);border-radius:4px 4px 18px 4px;padding:10px 16px 14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(120,100,0,.10);
@@ -304,7 +312,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.17.2340'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.17.2350'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1372,14 +1380,13 @@ function fitCal(){
 }
 function loadDraft(date){
   const j = S.journals.get(date) || {}, ds = S.byDate.get(date) || [];
-  const items = ds.map(d => ({id: d.id, name: d.n, bp: d.bp ?? '', sp: d.sp ?? '', qty: d.qty ?? '', pnl: d.pnl ?? '', cnt: d.cnt ?? entryCount(d) ?? '', tm: timeOf(d) || ''}));
-  if (!items.length) items.push(blankItem());
+  const items = [blankItem()]; // 입력 칸 한 벌 — [추가]하면 바로 저장되고 아래 줄로 쌓임
   const jm = j.macro && typeof j.macro === 'object' && j.macro.manual ? j.macro : null; // 직접 입력한 시황은 다시 고칠 수 있게
   const mx = Object.fromEntries(MX.map(([k]) => [k, jm && nz(jm[k]) != null ? String(jm[k]) : '']));
   S.draft = {date, mood: j.mood || '', lead: j.lead || '', body: j.body || '', rule: j.rule || '', mx, items, orig: ds.map(d => d.id), dirty: false};
   const x = ls.get('tj-draft', null); if (x && x.date === date && x.dirty && Array.isArray(x.items)) Object.assign(S.draft, x);
   if (!S.draft.mx || typeof S.draft.mx !== 'object' || Array.isArray(S.draft.mx)) S.draft.mx = mx;
-  S.draft.items = (S.draft.items || []).filter(it => !it.sw); if (!S.draft.items.length) S.draft.items.push(blankItem()); delete S.draft.origSw; // 예전(스윙 체크) 임시저장 정리
+  const f0 = (S.draft.items || [])[0]; S.draft.items = [f0 && !f0.sw && (S.draft.items || []).length === 1 ? f0 : blankItem()]; delete S.draft.origSw; delete S.draft.orig; // 예전(여러 줄) 임시저장은 입력 칸만 살림
 }
 const blankItem = () => ({id: null, name: '', bp: '', sp: '', qty: '', pnl: '', cnt: '', tm: ''});
 /* 숫자 칸 천 단위 쉼표: 1000000 → 1,000,000 (입력 중에도) */
@@ -1430,18 +1437,62 @@ function costLine(it){
   return `매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${{w: 'up', l: 'dn', d: 'gd'}[o]}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
 }
 const pnlIt = it => numv(it.pnl) ?? autoP(it);
+/* 이 날 저장된 거래 — 한 줄씩, 누르면 위 칸으로 불러와 고치기, × 두 번이면 삭제(달력에서도 빠짐) */
 function sumHtml(){
-  const its = S.draft.items.filter(it => it.name.trim());
-  if (!its.length) return '<span class="note">종목을 넣으면 합계가 여기 쌓여요</span>';
-  const p = its.reduce((a, it) => a + (pnlIt(it) || 0), 0), c = its.reduce((a, it) => a + (numv(it.cnt) || 1), 0), amt = its.reduce((a, it) => a + ((numv(it.bp) || 0) * (numv(it.qty) || 0)), 0);
-  return `<b>${its.length}종목 · 매매 ${c}회${amt ? ` · 총 매수금액 ${eok(amt)}` : ''}</b><span class="sp"></span><span>실현손익 합계 <b class="num ${cls(p)}" style="font-size:17px">${won(p)}원</b></span>`;
+  const xs = S.byDate.get(S.draft.date) || [];
+  if (!xs.length) return '<span class="note">아직 거래가 없어요 — 위에 적고 [추가]</span>';
+  const p = sumP(xs), amt = amtSum(xs), r = wld(xs);
+  return `<b>이 날 거래 ${xs.length}건${amt ? ` · 매수 ${eok(amt)}` : ''}</b><span class="sp"></span><span><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span>${r.o ? ` · 매도 전 ${r.o}` : ''} · 합계 <b class="num ${cls(p)}" style="font-size:16px">${p > 0 ? '+' : ''}${won(p)}원</b></span>`;
+}
+function tradeListHtml(){
+  const xs = (S.byDate.get(S.draft.date) || []).slice().sort((a, b) => (timeOf(a) || '99').localeCompare(timeOf(b) || '99') || (a.updated || 0) - (b.updated || 0));
+  const ed = S.draft.items[0]?.id;
+  return `<div id="sumBox" class="row tsum">${sumHtml()}</div>` + xs.map(x => { const o = outc(x), rt = retOf(x), tm = timeOf(x);
+    const sub = x.bp && x.sp ? `${won(x.bp)} → ${won(x.sp)}` : x.bp ? `${won(x.bp)} 매수 · 매도 전` : '';
+    return `<div class="tl${x.id === ed ? ' ed' : ''}"><button class="tlb" data-act="tEdit" data-id="${esc(x.id)}"><div><b>${esc(x.n)}</b>${tm ? ` <span class="note">${tm}</span>` : ''}${x.id === ed ? ' <span class="note">· 고치는 중</span>' : ''}</div><div class="note">${[sub, x.qty ? won(x.qty) + '주' : ''].filter(Boolean).join(' · ') || '가격 없음'}</div></button>
+      <div class="tlv">${x.pnl == null ? '<span class="note">–</span>' : `<b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}</b>`}${rt != null ? `<div class="note">${rt >= 0 ? '+' : ''}${rt.toFixed(2)}%</div>` : ''}</div>
+      <div class="tlo">${ocb(o)}</div><button class="tlx${S.tDelArm === x.id ? ' arm' : ''}" data-act="tDel" data-id="${esc(x.id)}" aria-label="삭제">${S.tDelArm === x.id ? '삭제?' : '×'}</button></div>`; }).join('');
 }
 function itemsHtml(){
-  const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii${k === 'pnl' ? ' ' + pnlTone(S.draft.items[i]) : ''}" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(v) : (v ?? ''))}" placeholder="${ph}">`;
-  return `<div class="irow ih"><span>종목</span><span>매수가</span><span>매도가</span><span>수량</span><span>실현손익</span><span>횟수</span><span></span><span>진입</span></div>` +
-    S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button>${inp(i, 'tm', '09:05', 'numeric', it.tm)}</div><div class="isub" data-sub="${i}">${costLine(it)}</div>`; }).join('') +
-    `<div class="g2" style="margin-top:8px;gap:8px"><button class="btn" data-act="addItem">+ 단타</button><button class="btn swst" data-act="swStart">스윙 시작</button></div>
-    <div class="note" style="margin-top:8px">수수료율 매수·매도 각 <input class="fee" data-fee="fee" inputmode="decimal" value="${feeRate()}">% · 거래세 <input class="fee" data-fee="tax" inputmode="decimal" value="${taxRate(S.draft?.date)}">% (매도금액) · 순손익 0% 이상 승, -0.4%까지 무, 그 밑은 패</div>`;
+  const it = S.draft.items[0], a = autoP(it);
+  const inp = (k, ph, mode = 'numeric') => `<input class="ii${k === 'pnl' ? ' ' + pnlTone(it) : ''}" data-ik="${k}" data-i="0" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(it[k]) : (it[k] ?? ''))}" placeholder="${ph}">`;
+  return `<div class="tform${it.id ? ' editing' : ''}">
+    <div class="tfh t1"><span>종목</span><span>진입</span><span>손익 <small>비우면 자동</small></span></div>
+    <div class="tfr t1">${inp('name', '종목명', 'text')}${inp('tm', '09:05')}${inp('pnl', a != null ? won(a) : '손익')}</div>
+    <div class="tfh t2"><span>매수가</span><span>매도가</span><span>수량</span></div>
+    <div class="tfr t2">${inp('bp', '매수가')}${inp('sp', '매도가')}${inp('qty', '수량')}</div>
+    <div class="isub" data-sub="0">${costLine(it)}</div>
+    <div class="g2" style="margin-top:8px;gap:8px"><button class="btn primary" data-act="tAdd">${it.id ? '고침 저장' : '추가'}</button>${it.id ? '<button class="btn" data-act="tCancel">고치기 취소</button>' : '<button class="btn swst" data-act="swStart">스윙 시작</button>'}</div>
+    <div class="note" style="margin-top:8px">수수료율 매수·매도 각 <input class="fee" data-fee="fee" inputmode="decimal" value="${feeRate()}">% · 거래세 <input class="fee" data-fee="tax" inputmode="decimal" value="${taxRate(S.draft?.date)}">% (매도금액) · 순손익 0% 이상 승, -0.4%까지 무, 그 밑은 패</div></div>
+    <div class="tlist">${tradeListHtml()}</div>`;
+}
+/* [추가]·[고침 저장]: 바로 저장 → 아래 줄로, 입력 칸 비움 */
+async function tAdd(quiet){
+  const D = S.draft, it = D.items[0], d = D.date, n0 = (it.name || '').trim();
+  if (!n0) { if (!quiet) toast('종목을 넣어 주세요'); return false; }
+  if (!DB && !localMode()) { toast('저장 안 됨: 로그인한 상태에서 열어야 저장돼요'); return false; }
+  const name = S.aliases[n0] || n0, bp = numv(it.bp), sp = numv(it.sp), qty = numv(it.qty), pnl = pnlIt(it);
+  if (!bp && pnl == null) { toast(`${name}: 매수가나 손익을 넣어 주세요`); return false; }
+  const ex = it.id ? S.byId.get(it.id) : null;
+  let id = ex?.id; if (!id) { const base = dayId(d, name); id = base; let k = 2; while (S.byId.has(id)) id = base + '-' + k++; }
+  const rec = {...(ex || {}), id, d, n: name, c: ex?.c || S.codeByName.get(name) || null, bp: bp ?? null, sp: sp ?? null, qty: qty ?? null, amt: bp && qty ? bp * qty : (ex?.amt ?? null),
+    cnt: ex?.cnt ?? 1, tm: normTm(it.tm) ?? null, pnl: pnl ?? null, w: pnl > 0, updated: Date.now()};
+  if (!(await put('days', id, rec))) return false;
+  D.items = [blankItem()]; if (D.dirty) ls.set('tj-draft', D);
+  toast(quiet ? `적어 둔 거래도 추가했어요 — ${name}` : ex ? `고쳤어요 — ${name}` : `추가했어요 — ${name} ${pnl != null ? man(pnl) : '(매도 전)'}`);
+  if (!quiet) { keepY(); const n = document.querySelector('[data-ik=name][data-i="0"]'); if (n) n.focus({preventScroll: true}); }
+  return true;
+}
+function tEdit(id){
+  const x = S.byId.get(id); if (!x) return;
+  const c = costOf(x, x.d), autoSame = c && x.pnl != null && Math.abs(c.net - x.pnl) < 2; // 자동 계산과 같으면 손익 칸 비워서 다시 자동
+  S.draft.items = [{id: x.id, name: x.n, bp: x.bp ?? '', sp: x.sp ?? '', qty: x.qty ?? '', pnl: autoSame ? '' : (x.pnl ?? ''), cnt: x.cnt ?? '', tm: timeOf(x) || ''}];
+  keepY(); const f = $('.tform'); if (f) f.scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+async function tDel(id){
+  if (S.tDelArm !== id) { S.tDelArm = id; setTimeout(() => { if (S.tDelArm === id) { S.tDelArm = null; const l = $('.tlist'); if (l) l.innerHTML = tradeListHtml(); } }, 3000); const l = $('.tlist'); if (l) l.innerHTML = tradeListHtml(); return; }
+  S.tDelArm = null; const x = S.byId.get(id);
+  if (await put('days', id, {deleted: true})) { if (S.draft.items[0]?.id === id) S.draft.items = [blankItem()]; toast(`지웠어요 — ${x?.n || ''} 달력에서도 뺐어요`); keepY(); }
 }
 /* ===== 기록 = 책: 목차 → 월~금 하루 한 장 → 금요일 다음 '이번 주 결과' 장 → 다음 주 =====
    S.book = 'toc' | {t:'day', d} | {t:'week', mon}. ◀ ▶ 버튼 + 좌우로 밀기. 넘길 때 안 저장한 내용은 저장하고 넘김 */
@@ -1559,9 +1610,8 @@ function dayPage(d){
   return pagerHtml({t: 'day', d}) + `<div class="card dayhead"><div class="row"><h2 style="margin:0">${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${wd(d)})</h2><span class="sp"></span><span class="note">${weekName(mon)}</span></div>
       <div style="margin-top:8px">${resLine(r, true)}</div>
       <div class="note" style="margin-top:6px">이번 주 누적 ${wr.n ? `진입 ${wr.ent}회 · 수익 ${wr.w} · 본절 ${wr.d} · 손실 ${wr.l} · <b class="${cls(wr.p)}">${man(wr.p)}</b>` : '아직 없음'}</div></div>
-  <div class="card"><h2>종목 <small>손익 비우면 자동 계산</small></h2>
-    <div id="itemsBox">${itemsHtml()}</div>
-    <div id="sumBox" class="row" style="border-top:2px solid var(--ink);margin-top:12px;padding-top:10px;font-size:14px">${sumHtml()}</div></div>
+  <div class="card"><h2>거래 <small>[추가]하면 바로 저장 · 줄 누르면 고치기</small></h2>
+    <div id="itemsBox">${itemsHtml()}</div></div>
   ${swDayHtml(d)}
   <div class="card"><h2>장 · 주도</h2><label class="f">당일 주도<input data-dk="lead" value="${esc(dd.lead)}" placeholder="반도체 — 삼성전기"></label>
     ${macroWriteBox(d)}
@@ -1581,6 +1631,7 @@ VIEWS.write = () => {
 /* 장 넘기기: 안 저장한 내용이 있으면 저장하고 넘김 */
 async function bookTurn(to){
   if (!to || !bookOk(to)) return;
+  if (S.draft && S.book && S.book.t === 'day') { const f = S.draft.items?.[0]; if (f && (f.name || '').trim() && !(await tAdd(true))) return; } // 적어 두고 [추가] 안 누른 거래
   if (S.draft && S.draft.dirty && S.book && S.book.t === 'day') { if (await saveDraft({disabled: false, textContent: ''}) === false) return; toast('저장하고 넘겼어요'); }
   S.book = to;
   if (to !== 'toc' && to.t === 'day') { S.calM = to.d.slice(0, 7); loadDraft(to.d); }
@@ -1590,6 +1641,7 @@ async function bookTurn(to){
 async function saveDraft(btn){
   const D = S.draft; if (!D?.date) return;
   if (!DB && !localMode()) { toast('저장 안 됨: 로그인한 상태에서 열어야 저장돼요'); return; }
+  { const f = D.items?.[0]; if (f && (f.name || '').trim() && !(await tAdd(true))) return false; } // 입력 칸에 적어 두고 [추가] 안 누른 거래 먼저
   btn.disabled = true; btn.textContent = '저장 중…';
   // 시황 요약도 일지에 같이 저장: 받은 시황 → 직접 입력 → 예전에 저장해 둔 요약 순 (직접 입력을 다 지우면 뺌)
   const prevJ = S.journals.get(D.date) || {}, auto = macroOf(D.date), hand = manualSnap(D.mx);
@@ -1597,17 +1649,6 @@ async function saveDraft(btn){
   const jdoc = {...prevJ, d: D.date, mood: D.mood, lead: D.lead, body: D.body, rule: D.rule, updated: Date.now()};
   if (mac) jdoc.macro = mac; else delete jdoc.macro;
   let ok = await put('journals', D.date, jdoc);
-  const keep = new Set();
-  for (const it of D.items.filter(x => x.name.trim())) {
-    const name = S.aliases[it.name.trim()] || it.name.trim();
-    const ex = (it.id && S.byId.get(it.id)) || (S.byDate.get(D.date) || []).find(d => d.n === name);
-    const id = ex?.id || dayId(D.date, name); keep.add(id);
-    const bp = numv(it.bp), sp = numv(it.sp), qty = numv(it.qty), pnl = pnlIt(it) ?? ex?.pnl ?? null;
-    ok = (await put('days', id, {...(ex || {}), id, d: D.date, n: name, c: ex?.c || S.codeByName.get(name) || null,
-      bp: bp ?? ex?.bp ?? null, sp: sp ?? ex?.sp ?? null, qty: qty ?? ex?.qty ?? null, amt: bp && qty ? bp * qty : (ex?.amt ?? null),
-      cnt: numv(it.cnt) ?? ex?.cnt ?? 1, tm: normTm(it.tm) ?? ex?.tm ?? null, pnl, w: pnl > 0, updated: Date.now()})) && ok;
-  }
-  for (const id of D.orig || []) if (!keep.has(id)) ok = (await put('days', id, {deleted: true})) && ok;
   btn.disabled = false; btn.textContent = '저장';
   if (ok) { D.dirty = false; ls.del('tj-draft'); const y = $('#view').scrollTop; loadDraft(D.date); render(); $('#view').scrollTop = y; toast('저장했어요 — 달력·홈·분석에 바로 반영됐어요'); }
 }
@@ -2019,13 +2060,15 @@ document.addEventListener('click', async e => {
     finally { b.disabled = false; }
     return;
   }
-  if (act === 'addItem') { S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); keepDraft(); const ins = document.querySelectorAll('[data-ik=name]'); ins[ins.length - 1]?.focus(); return; }
+  if (act === 'tAdd') return tAdd();
+  if (act === 'tEdit') return tEdit(ds.id);
+  if (act === 'tCancel') { S.draft.items = [blankItem()]; return keepY(); }
+  if (act === 'tDel') return tDel(ds.id);
   if (act === 'swStart' || act === 'swEnd') { S.swF = act === 'swStart' ? {d: S.draft.date, mode: 'start'} : {d: S.draft.date, mode: 'end', id: ds.id}; keepY(); const el = document.querySelector(act === 'swStart' ? '[data-sf=n]' : '[data-sf=sp]'); if (el) { el.scrollIntoView({block: 'center'}); el.focus(); } return; }
   if (act === 'swFCancel') { S.swF = null; return keepY(); }
   if (act === 'swStartSave') return swStartSave();
   if (act === 'swEndSave') return swEndSave(ds.id);
   if (act === 'swWhyQ') { if (!S.swF) return; const v = (S.swF.why || '').trim(); S.swF.why = v ? v + ' · ' + ds.w : ds.w; const e = document.querySelector('[data-sf=why]'); if (e) e.value = S.swF.why; return; }
-  if (act === 'delItem') { S.draft.items.splice(+ds.i, 1); if (!S.draft.items.length) S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
   if (act === 'save') { await saveDraft(b); syncMarket(); return; }
   if (act === 'anaYr') { S.period = ds.y; return render(); }
   if (act === 'swNew') { S.swNew = null; return go({v: 'swing', id: 'sw-' + Date.now().toString(36)}); }
@@ -2158,10 +2201,10 @@ document.addEventListener('input', e => {
     S.draft[ds.dk] = t.value; keepDraft();
     return;
   }
-  if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(i); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
+  if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(i); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); return; }
   if (ds.reK != null && S.rEdit) { const it = S.rEdit.items[+ds.reI]; if (it) { it[ds.reK] = t.value; S.rEdit.dirty = true; } return; }
   if (ds.ik === 'tm') { const dg = t.value.replace(/\D/g, '').slice(0, 4); t.value = dg.length === 4 ? dg.slice(0, 2) + ':' + dg.slice(2) : dg; fitInput(t); }
-  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(+ds.i); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(+ds.i); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } return keepDraft(); }
 });
 
 /* ================= 시작 ================= */
