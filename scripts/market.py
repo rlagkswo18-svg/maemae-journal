@@ -95,6 +95,10 @@ def backfill(a, b):
     return 0
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--backfill", nargs=2)
+    ap = argparse.ArgumentParser(); ap.add_argument("--backfill", nargs=2); ap.add_argument("--reindex", action="store_true")
     a = ap.parse_args()
+    if a.reindex:   # 폴더에 있는 날짜 파일로 목록 다시 만들기 (동시에 올린 실행이 겹쳐도 안전)
+        days = sorted(p.stem for p in OUT.glob("20??-??-??.json"))
+        (OUT / "index.json").write_text(json.dumps({"days": days, "updated": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="minutes")}, ensure_ascii=False), encoding="utf-8")
+        sys.exit(0)
     sys.exit(backfill(*a.backfill) if a.backfill else today())
