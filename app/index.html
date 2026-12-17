@@ -219,6 +219,11 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .tlx{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;min-width:36px;height:36px;font-size:18px;padding:0 6px}.tlx.arm{color:#fff;background:var(--up);border-color:var(--up);font-size:12px;font-weight:700}
 .dlab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
 .swsum{margin-top:6px;font-size:13.5px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--swy) 14%,var(--panel))}
+.rjl{padding:8px 0 10px;border-top:1px solid var(--line)}.rjl:first-of-type{border-top:0;padding-top:2px}
+.rjh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.rjh b{font-size:15px}.rjl.ssw .rjh b{color:var(--sw)}.rjh .note{font-size:12.5px}
+.rjm{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:340px}.rjm i{font-style:normal;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.rjm i.w{background:color-mix(in srgb,var(--up) 16%,var(--panel));color:var(--up)}.rjm i.l{background:color-mix(in srgb,var(--down) 16%,var(--panel));color:var(--down)}.rjm i.d{background:var(--good-soft);color:var(--good)}.rjm i.o{background:var(--soft);color:var(--muted)}
+.rjm i:first-child{outline:2px solid currentColor;outline-offset:1px}
 .rsl{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.rsl:first-of-type{border-top:0}
 .rsl b:first-child{font-size:15px;min-width:66px}.rsl .w3{font-size:13.5px}.rsl .num{font-size:16px;text-align:right;min-width:62px}
 .rsl.ssw b:first-child{color:var(--sw)}.rsx{margin-top:6px;padding-top:4px;border-top:1px dashed var(--line)}
@@ -318,7 +323,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.18.0020'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.18.0030'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1720,14 +1725,18 @@ function recentSwingCard(){
   const W = recentSw();
   return `<div class="card swcard"><h2>최근 스윙 ${W.cl.length || 5}개 <small>${W.cl.length ? md(W.cl.at(-1).sd) + ' ~ ' + md(W.cl[0].sd) + ' · 끝난 것' : ''}</small></h2>${W.cl.length ? r10line(W.r, W.p) : ''}${W.list}</div>`;
 }
-/* 홈: 요약 두 줄(단타 10 · 스윙 5) + 맨 아래 [단타][스윙] 탭 — 누르면 그 목록이 펼쳐짐 */
+/* 홈: 최근 전적 — 단타 10번 · 스윙 5번을 [익][본][손] 칸으로 (왼쪽이 최근), 손익은 작게. 아래 [단타][스윙] 탭으로 목록 펼치기 */
+const OK1 = {w: '익', d: '본', l: '손', o: '전'};
 function recentSummaryCard(){
   const D = recentDay(), W = recentSw(), t = S.hTab;
-  const line = (lab, n, r, p, k) => `<div class="rsl${k === 's' ? ' ssw' : ''}"><b>${lab} ${n}개</b><span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span><span class="note">승률 ${pct(r.w, r.w + r.l)}</span><b class="num ${cls(p)}">${n ? man(p) : '–'}</b></div>`;
-  return `<div class="card"><h2>최근 성적 <small>단타 · 스윙 따로</small></h2>
-    ${line('단타', D.last.length, D.r, D.p, 'd')}${line('스윙', W.cl.length, W.r, W.p, 's')}
-    ${t ? `<div class="rsx${t === 's' ? ' ssw' : ''}">${t === 'd' ? D.list : W.list}</div>` : ''}
-    <div class="seg rst2"><button class="${t === 'd' ? 'on' : ''}" data-act="hTab" data-t="d">단타 ${D.last.length}개 ${t === 'd' ? '접기' : '보기'}</button><button class="${t === 's' ? 'on ssw' : ''}" data-act="hTab" data-t="s">스윙 ${W.cl.length}개 ${t === 's' ? '접기' : '보기'}</button></div></div>`;
+  const dOut = D.last.map(d => ({o: outc(d), tip: `${d.d} ${d.n} ${man(d.pnl)}`}));
+  const sOut = W.cl.map(x => x.leg ? {o: outc(x.d) === 'o' ? 'd' : outc(x.d), tip: `${x.sd} ${x.n} ${man(x.d.pnl)}`} : {o: swOut(x), tip: `${x.sd} ${x.n} ${man(swCalc(x).pnl)}`});
+  const row = (lab, n, outs, r, p, k) => `<div class="rjl${k === 's' ? ' ssw' : ''}"><div class="rjh"><b>${lab}</b><span class="note">${n ? `${r.w}승 ${r.d}무 ${r.l}패 · 승률 ${pct(r.w, r.w + r.l)} · <span class="${cls(p)}">${man(p)}</span>` : '아직 없음'}</span></div>
+    <div class="rjm">${outs.map(x => `<i class="${x.o}" title="${esc(x.tip)}">${OK1[x.o]}</i>`).join('') || '<span class="note">–</span>'}</div></div>`;
+  return `<div class="card"><h2>최근 전적 <small>왼쪽이 최근</small></h2>
+    ${row(`단타 ${D.last.length}번`, D.last.length, dOut, D.r, D.p, 'd')}${row(`스윙 ${W.cl.length}번`, W.cl.length, sOut, W.r, W.p, 's')}
+    ${t ? `<div class="rsx">${t === 'd' ? D.list : W.list}</div>` : ''}
+    <div class="seg rst2"><button class="${t === 'd' ? 'on' : ''}" data-act="hTab" data-t="d">단타 ${D.last.length}번 ${t === 'd' ? '접기' : '보기'}</button><button class="${t === 's' ? 'on ssw' : ''}" data-act="hTab" data-t="s">스윙 ${W.cl.length}번 ${t === 's' ? '접기' : '보기'}</button></div></div>`;
 }
 VIEWS.ana = () => {
   if (!/^\d{4}$/.test(S.period)) S.period = today().slice(0, 4); // 분석은 한 해씩 « » 로 넘김
