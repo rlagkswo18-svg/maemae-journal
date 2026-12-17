@@ -141,6 +141,8 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .cal button b{font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cal button i{width:5px;height:5px;border-radius:50%;background:var(--muted);font-style:normal}
 .calh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ycard{padding-top:10px;padding-bottom:8px}.ycard .ybar{margin:0 0 2px}
+.ybar{display:flex;align-items:center;justify-content:center;gap:14px;margin:-2px 0 6px}.ybar b{font-size:17px;min-width:70px;text-align:center}.ybar .yb{width:40px;min-width:40px;height:34px;font-size:19px;font-weight:700;line-height:1;padding:0}.ybar .yb[disabled]{opacity:.25}
 .calh b{font-size:16px}
 .r10{display:flex;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--ln);margin-bottom:6px}
 .r10 .dots{display:flex;gap:3px}
@@ -207,6 +209,10 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .cal button.dw.sel{background:color-mix(in srgb,var(--up) 13%,var(--panel))}.cal button.dl.sel{background:color-mix(in srgb,var(--down) 13%,var(--panel))}.cal button.dsw.sel{background:color-mix(in srgb,var(--swy) 30%,var(--panel))}
 .cal .swp{font-size:11.5px}
 .swmt{margin-top:10px}.swmt .note{font-size:11.5px}
+.swst{background:color-mix(in srgb,var(--swy) 26%,var(--panel));border-color:color-mix(in srgb,var(--swy) 70%,var(--line));color:var(--ink);font-weight:700}
+.swcard{border-left:4px solid var(--swy)}.swd{border-top:1px solid var(--line);padding:10px 0}.swd:first-of-type{border-top:0}.swd .rbody{text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}.swd .t{font-size:15px}
+.swend{margin-top:8px;min-height:36px;padding:4px 16px;font-size:13.5px;font-weight:700;border-color:color-mix(in srgb,var(--swy) 70%,var(--line))}
+.swfm{margin:4px 0 8px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--swy) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--swy) 45%,var(--line))}
 .swt,.swb{display:block;font-size:10.5px;font-weight:700;color:var(--sw);line-height:1.2;white-space:nowrap;overflow:hidden}.swb{font-weight:500;opacity:.85}.swk{color:var(--sw);font-weight:600}.swl{font-size:13px;color:var(--sw);margin:-4px 2px 8px}
 .swr{align-items:flex-start}.swv{text-align:right;flex:none;min-width:74px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.swf .f{margin-top:8px}.swf .f input{width:100%}
 .hr{border-top:1px solid var(--line);padding:2px 0}.hr[class*=cl-]{border-left:4px solid var(--cl);padding-left:8px;margin-top:4px}.hrt{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:10px 0;text-align:left;font:inherit;font-weight:700;font-size:15px;color:var(--ink)}.hrt span:first-child{flex:1}.hrb{white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--ink);padding:0 0 4px}
@@ -298,7 +304,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.17.2320'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.17.2330'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -932,20 +938,18 @@ async function swSave(id){
 /* 분석: 스윙 */
 function swingAna(){
   const cl = swClosed().filter(x => inPer(x.sd)), ds = cl.map(swAsDay), op = swOpenL();
-  if (!cl.length && !op.length) return '<div class="empty">스윙 기록이 아직 없어요. 기록 탭 날짜 장의 종목 줄에서 \'스윙\'을 체크해 적어요.</div>';
+  if (!cl.length) return '';
   const r = {w: 0, d: 0, l: 0}; for (const x of cl) r[swOut(x)]++;
   const p = sumP(ds), hd = cl.map(x => holdDays(x.bd, x.sd)), avgH = hd.length ? hd.reduce((a, b) => a + b, 0) / hd.length : null;
   const W = ds.filter(d => swOut(d.sw) === 'w'), L = ds.filter(d => swOut(d.sw) === 'l');
   const hb = x => { const h = holdDays(x.sw.bd, x.sw.d || x.sw.sd); return h === 0 ? '당일' : h <= 2 ? '1~2일' : h <= 5 ? '3~5일' : h <= 10 ? '6~10일' : '11일 이상'; };
   const whyK = d => (d.sw.why || '').split(/[·,/]| {2,}/).map(t => t.trim()).filter(Boolean);
-  const months = group(ds, d => d.d.slice(0, 7)).sort((a, b) => a.k.localeCompare(b.k)).slice(-12);
-  return `<div class="card"><h2>스윙 성적 <small>매도 기준</small></h2>
+  return `<div class="card swcard"><h2>${S.period}년 스윙 <small>끝난 날 기준</small></h2>
     <div class="r10s"><span>매도 <b>${cl.length}</b>건</span><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>손익 <b class="${cls(p)}">${man(p)}</b></span></div>
     <div class="avgs"><div><span>평균 보유</span><b>${avgH != null ? avgH.toFixed(1) + '일' : '–'}</b></div><div><span>평균 익절</span><b class="up">${W.length ? man(sumP(W) / W.length) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? man(sumP(L) / L.length) : '–'}</b></div></div></div>
     ${cl.length ? `<div class="card"><h2>보유 기간별</h2>${bars(group(ds, hb), ['당일', '1~2일', '3~5일', '6~10일', '11일 이상'])}</div>
     <div class="card"><h2>일봉 근거별 <small>근거에 쓴 말 기준</small></h2>${bars(group(ds, whyK))}</div>
-    <div class="card"><h2>월별 손익</h2>${bars(months, months.map(m => m.k))}</div>` : ''}
-    ${op.length ? `<div class="card"><h2>보유 중 <small>${op.length}종목</small></h2>${op.map(swRow).join('')}</div>` : ''}`;
+` : ''}`;
 }
 /* 홈 맨 아래: 내 규칙 — 대제목을 누르면 상세가 펼쳐짐, 추가·삭제 */
 function homeRulesCard(){
@@ -1181,9 +1185,9 @@ function briefCard(open){
     <div class="note" style="margin-top:8px">글은 눌러서 고쳐요. 숫자는 2025년부터 기록 ${RDAYS().length.toLocaleString('en-US')}건에서 자동 계산돼요(승 0% 이상 · 무 -0.4%까지 · 패).</div></details>`;
 }
 function memoCard(stats){
-  const tabs = memoYears(), y = S.memoY || tabs.find(t => yearDays(t).length) || '2026';
+  const tabs = memoYears(), y = stats ? String(S.period) : S.memoY || tabs.find(t => yearDays(t).length) || '2026'; // 분석에선 « » 연도를 따름
   const ds = yearDays(y), label = y + '년';
-  const head = `<div class="yt">${tabs.map(t => `<button class="${t === y ? 'on' : ''}" data-memo="${t}">${t}년</button>`).join('')}</div>`;
+  const head = stats ? '' : `<div class="yt">${tabs.map(t => `<button class="${t === y ? 'on' : ''}" data-memo="${t}">${t}년</button>`).join('')}</div>`;
   const top = stats ? '' : `${recent10()}${macroMemoLine()}`;
   if (!ds.length) return `<div class="memo">${top}${head}<div class="ln"><span>${label}</span><b>기록 없음</b></div><div class="ln"><span>복기 메모나 체결 파일을 넣으면 채워져요</span></div><button class="go" data-go="sub" data-k="import">메모 가져오기 ›</button></div>`;
   const p = sumP(ds), r = wld(ds), {bad} = aggregate(ds);
@@ -1309,17 +1313,13 @@ function preTradeCard(open){
    연도를 누르면 같은 달의 다음 연도로 넘어가고 그 해 12달 표가 열린다 */
 const gl = ds => { let g = 0, l = 0; for (const x of ds) { const v = x.pnl || 0; if (v > 0) g += v; else l += v; } return {g, l}; };
 const calYears = () => memoYears().slice().reverse();
-function calShift(y, mo){ const lim = today().slice(0, 7), m = `${y}-${String(mo).padStart(2, '0')}`; return m > lim ? lim : m; }
-function monthPickHtml(y, curM){
-  const lim = today().slice(0, 7);
-  const cells = Array.from({length: 12}, (_, i) => {
-    const m = `${y}-${String(i + 1).padStart(2, '0')}`, ds = S.days.filter(d => d.d.startsWith(m)), p = sumP(ds);
-    if (m > lim) return `<button class="mp off" disabled><b>${i + 1}월</b></button>`;
-    return `<button class="mp ${m === curM ? 'on' : ''} ${ds.length ? 'has' : ''}" data-act="calPickM" data-m="${m}"><b>${i + 1}월</b><span class="num ${cls(p)}">${ds.length ? man(p) : '–'}</span><span class="wl">${ds.length ? tradesOf(ds) + '진입' : ''}</span></button>`;
-  }).join('');
-  const maxY = +lim.slice(0, 4), yb = v => { const ok = v <= maxY && memoYears().includes(String(v)); return `<button class="ych ${v === y ? 'on' : ''}" ${ok ? `data-act="calPickY" data-y="${v}"` : 'disabled'}>${String(v).slice(2)}년</button>`; };
-  return `<div class="mpk"><div class="row" style="margin-bottom:8px;gap:4px">${yb(y - 1)}${yb(y)}${yb(y + 1)}<span class="sp"></span><button class="btn" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="calPickX">접기</button></div><div class="mpg">${cells}</div><div class="note" style="margin-top:6px">달을 누르면 그 달로 가요 · 기록이 없는 해는 흐리게 보여요</div></div>`;
+/* « 2026년 » — 기록 있는 해 ~ 올해까지 화살표로 넘김 (달력·분석 같은 모양) */
+function yearBar(y, act){
+  const ys = memoYears().map(Number), lo = Math.min(...ys), hi = +today().slice(0, 4);
+  const b = (v, t, lab) => `<button class="ib yb" ${v >= lo && v <= hi ? `data-act="${act}" data-y="${v}"` : 'disabled'} aria-label="${lab}">${t}</button>`;
+  return `<div class="ybar">${b(y - 1, '«', '이전 해')}<b>${y}년</b>${b(y + 1, '»', '다음 해')}</div>`;
 }
+function calShift(y, mo){ const lim = today().slice(0, 7), m = `${y}-${String(mo).padStart(2, '0')}`; return m > lim ? lim : m; }
 function calendarHtml(){
   const m = S.calM || (S.draft?.date || today()).slice(0, 7), [y, mo] = m.split('-').map(Number);
   const last = ymd(new Date(y, mo, 0)), td = today();
@@ -1357,8 +1357,8 @@ function calendarHtml(){
       return `<tr class="swtr"><td><div style="font-weight:600">${esc(z.n)}</div><div class="note">${md(z.bd)} → ${done ? md(z.sd) : '보유 중'}</div></td><td class="n">${done ? hd + '일' : hd + '일째'}<div class="note">${eok(+z.bp * +z.qty || 0)}</div></td><td class="n">${c ? `<b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div>` : '<span class="note">–</span>'}</td></tr>`; }).join('')}</table>` : '';
   const sumLine0 = ds.length ? `<div class="calsum"><div><span class="${sm.g ? 'up' : 'note'}">익절 <b>${man(sm.g)}</b></span> · <span class="${sm.l ? 'dn' : 'note'}">손실 <b>${man(sm.l)}</b></span></div><div><b>${tradesOf(ds)}진입</b> · <span class="up">익절 ${rr.w}</span> · <span class="gd">본절 ${rr.d}</span> · <span class="dn">손절 ${rr.l}</span></div></div>` : `<div class="calsum note">이 달은 분봉 기록이 없어요</div>`;
   const sumLine = sumLine0 + swLine;
-  return `<div class="card"><div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><button class="cyb" data-act="calY" aria-label="연도 바꾸기">${y}년</button><b>${mo}월</b>${ds.length ? `<span class="calwl"><span class="w">${rr.w}승</span> <span class="d">${rr.d}무</span> <span class="l">${rr.l}패</span></span>` : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달" ${next > td.slice(0, 7) ? 'disabled' : ''}><svg class="ic"><use href="#i-chev"/></svg></button></div>
-    ${S.calPick ? monthPickHtml(y, m) : ''}${sumLine}
+  return `<div class="card">${yearBar(y, 'calYr')}<div class="calh"><button class="ib" data-act="calM" data-m="${prev}" aria-label="이전 달"><svg class="ic"><use href="#i-back"/></svg></button><b>${mo}월</b>${ds.length ? `<span class="calwl"><span class="w">${rr.w}승</span> <span class="d">${rr.d}무</span> <span class="l">${rr.l}패</span></span>` : ''}<span class="sp"></span><span class="num ${cls(p)}" style="font-weight:700">${ds.length ? man(p) : ''}</span><button class="ib" data-act="calM" data-m="${next}" aria-label="다음 달" ${next > td.slice(0, 7) ? 'disabled' : ''}><svg class="ic"><use href="#i-chev"/></svg></button></div>
+    ${sumLine}
     <div class="cal">${['월', '화', '수', '목', '금'].map(w => `<div class="wh">${w}</div>`).join('')}${cells}</div>${swTbl}
     <div class="note" style="margin-top:8px">칸 바탕: <span class="up">빨강 = 익절한 날</span> · <span class="dn">파랑 = 손실 난 날</span>(본절은 색 없음) · <span class="swk">노랑 = 스윙 시작·끝난 날</span>(끝난 날: 며칠 · 배팅 / 손익)<br>칸 숫자: 익절 합 · 손실 합 · 진입 횟수 · <span class="up">익절</span>·<span class="gd">본절</span>·<span class="dn">손절</span> 종목 수<br>연도를 누르면 다음 해로 넘어가고 12달 표가 열려요 · 날짜를 누르면 그날 장으로 · 점은 복기 있음</div></div>`;
 }
@@ -1372,19 +1372,15 @@ function fitCal(){
 function loadDraft(date){
   const j = S.journals.get(date) || {}, ds = S.byDate.get(date) || [];
   const items = ds.map(d => ({id: d.id, name: d.n, bp: d.bp ?? '', sp: d.sp ?? '', qty: d.qty ?? '', pnl: d.pnl ?? '', cnt: d.cnt ?? entryCount(d) ?? '', tm: timeOf(d) || ''}));
-  const sws = (S.swings || []).filter(x => x.bd === date || x.sd === date); // 스윙: 매수한 날·매도한 날 장 둘 다에 같은 줄로
-  items.push(...sws.map(x => swItem(x)));
   if (!items.length) items.push(blankItem());
   const jm = j.macro && typeof j.macro === 'object' && j.macro.manual ? j.macro : null; // 직접 입력한 시황은 다시 고칠 수 있게
   const mx = Object.fromEntries(MX.map(([k]) => [k, jm && nz(jm[k]) != null ? String(jm[k]) : '']));
-  S.draft = {date, mood: j.mood || '', lead: j.lead || '', body: j.body || '', rule: j.rule || '', mx, items, orig: ds.map(d => d.id), origSw: sws.map(x => x.id), dirty: false};
+  S.draft = {date, mood: j.mood || '', lead: j.lead || '', body: j.body || '', rule: j.rule || '', mx, items, orig: ds.map(d => d.id), dirty: false};
   const x = ls.get('tj-draft', null); if (x && x.date === date && x.dirty && Array.isArray(x.items)) Object.assign(S.draft, x);
   if (!S.draft.mx || typeof S.draft.mx !== 'object' || Array.isArray(S.draft.mx)) S.draft.mx = mx;
+  S.draft.items = (S.draft.items || []).filter(it => !it.sw); if (!S.draft.items.length) S.draft.items.push(blankItem()); delete S.draft.origSw; // 예전(스윙 체크) 임시저장 정리
 }
 const blankItem = () => ({id: null, name: '', bp: '', sp: '', qty: '', pnl: '', cnt: '', tm: ''});
-const swItem = (x, sd) => ({id: null, sw: 1, swId: x.id, name: x.n, bp: x.bp ?? '', sp: x.sp ?? '', qty: x.qty ?? '', pnl: x.pm ?? '', cnt: '', tm: x.tm || '', bd: x.bd, sd: sd ?? x.sd ?? '', why: x.why || ''});
-const itDate = it => it.sw ? (it.sd || null) : S.draft?.date; // 스윙 손익·세금은 매도일 기준
-const itReal = it => !it.sw || (it.sd && it.sd === S.draft?.date); // 이 날 실현된 것만 합계에
 /* 숫자 칸 천 단위 쉼표: 1000000 → 1,000,000 (입력 중에도) */
 const NUM_KEYS = ['bp', 'sp', 'qty', 'pnl'];
 const commify = v => {
@@ -1420,53 +1416,31 @@ function costOf(it, date){
 }
 /* 실현손익 칸 색: 수익 붉은톤 · 손실 푸른톤 · 본절(무) 초록톤 — 승·패·무 기준과 같음 */
 function pnlTone(it){
-  const c = it.sw && !it.sd ? null : costOf(it, itDate(it)), p = numv(it.pnl) ?? (c ? c.net : null);
+  const c = costOf(it, S.draft?.date), p = numv(it.pnl) ?? (c ? c.net : null);
   if (p == null) return '';
   return 't' + outc({pnl: p, amt: c ? c.buy : (numv(it.bp) && numv(it.qty) ? numv(it.bp) * numv(it.qty) : null)});
 }
 function tonePnl(i){ const el = document.querySelector(`[data-ik=pnl][data-i="${i}"]`), it = S.draft?.items?.[i]; if (!el || !it) return; el.classList.remove('tw', 'tl', 'td'); const t = pnlTone(it); if (t) el.classList.add(t); }
-const autoP = it => { if (it.sw && !it.sd) return null; const c = costOf(it, itDate(it)); return c ? c.net : null; };
+const autoP = it => { const c = costOf(it, S.draft?.date); return c ? c.net : null; };
 function costLine(it){
-  let head = '';
-  if (it.sw) { // 스윙: 매수일 → 매도일 · 보유일
-    const bd = it.bd || S.draft?.date, hd = holdDays(bd, it.sd || null), b = numv(it.bp), q = numv(it.qty);
-    head = `<b class="swk">스윙</b> ${md(bd)} 매수 → ${it.sd ? md(it.sd) + ' 매도 · ' + hd + '일 보유' : '보유 중 · ' + hd + '일째'}`;
-    if (!it.sd) return head + (b && q ? ` · 매수 ${won(b * q)}` : '') + (numv(it.sp) ? ' · <span class="dn">팔았으면 매도일을 넣어요</span>' : '');
-    head += '<br>';
-  }
-  const c = costOf(it, itDate(it));
-  if (!c) return head;
+  const c = costOf(it, S.draft?.date);
+  if (!c) return '';
   const o = outc({pnl: numv(it.pnl) ?? c.net, amt: c.buy}), lab = {w: '승', l: '패', d: '무'}[o];
-  return `${head}매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${{w: 'up', l: 'dn', d: 'gd'}[o]}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
+  return `매수 ${won(c.buy)} → 매도 ${won(c.sell)} · 수수료 ${won(c.fee)} · 세금 ${won(c.tax)} · 순손익 <b class="${{w: 'up', l: 'dn', d: 'gd'}[o]}">${won(c.net)}</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%) <b class="oc ${o}">${lab}</b>`;
 }
 const pnlIt = it => numv(it.pnl) ?? autoP(it);
 function sumHtml(){
   const its = S.draft.items.filter(it => it.name.trim());
   if (!its.length) return '<span class="note">종목을 넣으면 합계가 여기 쌓여요</span>';
-  const p = its.filter(itReal).reduce((a, it) => a + (pnlIt(it) || 0), 0), c = its.reduce((a, it) => a + (numv(it.cnt) || 1), 0), amt = its.filter(it => !it.sw || (it.bd || S.draft.date) === S.draft.date).reduce((a, it) => a + ((numv(it.bp) || 0) * (numv(it.qty) || 0)), 0);
+  const p = its.reduce((a, it) => a + (pnlIt(it) || 0), 0), c = its.reduce((a, it) => a + (numv(it.cnt) || 1), 0), amt = its.reduce((a, it) => a + ((numv(it.bp) || 0) * (numv(it.qty) || 0)), 0);
   return `<b>${its.length}종목 · 매매 ${c}회${amt ? ` · 총 매수금액 ${eok(amt)}` : ''}</b><span class="sp"></span><span>실현손익 합계 <b class="num ${cls(p)}" style="font-size:17px">${won(p)}원</b></span>`;
 }
 function itemsHtml(){
   const inp = (i, k, ph, mode = 'numeric', v) => `<input class="ii${k === 'pnl' ? ' ' + pnlTone(S.draft.items[i]) : ''}" data-ik="${k}" data-i="${i}" inputmode="${mode}" value="${esc(NUM_KEYS.includes(k) ? commify(v) : (v ?? ''))}" placeholder="${ph}">`;
   return `<div class="irow ih"><span>종목</span><span>매수가</span><span>매도가</span><span>수량</span><span>실현손익</span><span>횟수</span><span></span><span>진입</span></div>` +
-    S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow${it.sw ? ' swi' : ''}">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button>${inp(i, 'tm', '09:05', 'numeric', it.tm)}</div><div class="isub" data-sub="${i}">${costLine(it)}</div>${swLineHtml(it, i)}`; }).join('') +
-    holdStrip() + `<button class="btn wide" style="margin-top:8px" data-act="addItem">+ 종목 추가</button>
+    S.draft.items.map((it, i) => { const a = autoP(it); return `<div class="irow">${inp(i, 'name', '종목명', 'text', it.name)}${inp(i, 'bp', '매수가', 'numeric', it.bp)}${inp(i, 'sp', '매도가', 'numeric', it.sp)}${inp(i, 'qty', '수량', 'numeric', it.qty)}${inp(i, 'pnl', a != null ? won(a) : '손익', 'numeric', it.pnl)}${inp(i, 'cnt', '1', 'numeric', it.cnt)}<button class="ix" data-act="delItem" data-i="${i}" aria-label="삭제">×</button>${inp(i, 'tm', '09:05', 'numeric', it.tm)}</div><div class="isub" data-sub="${i}">${costLine(it)}</div>`; }).join('') +
+    `<div class="g2" style="margin-top:8px;gap:8px"><button class="btn" data-act="addItem">+ 단타</button><button class="btn swst" data-act="swStart">스윙 시작</button></div>
     <div class="note" style="margin-top:8px">수수료율 매수·매도 각 <input class="fee" data-fee="fee" inputmode="decimal" value="${feeRate()}">% · 거래세 <input class="fee" data-fee="tax" inputmode="decimal" value="${taxRate(S.draft?.date)}">% (매도금액) · 순손익 0% 이상 승, -0.4%까지 무, 그 밑은 패</div>`;
-}
-/* 종목 줄 아래: '스윙' 체크 → 매수일·매도일·일봉 근거 칸 */
-function swLineHtml(it, i){
-  const tog = `<button class="swc${it.sw ? ' on' : ''}" data-act="swTog" data-i="${i}">${it.sw ? '✓ 스윙' : '스윙'}</button>`;
-  if (!it.sw) return `<div class="iswl">${tog}</div>`;
-  const d = (k, lab) => `<label class="isd">${lab}<input type="date" class="ii" data-ik="${k}" data-i="${i}" value="${esc(it[k] || '')}"></label>`;
-  return `<div class="iswl on">${tog}<span class="note">일봉 · 매도일에 손익이 잡혀요</span></div>
-    <div class="isw">${d('bd', '매수일')}${d('sd', '매도일 (보유 중이면 비움)')}<input class="ii iwhy" data-ik="why" data-i="${i}" value="${esc(it.why || '')}" placeholder="일봉 근거 (예: 20일선 눌림 · 거래량)"></div>`;
-}
-/* 이 날 이전에 사서 아직 들고 있는 스윙 → 누르면 이 장에 매도 줄로 */
-function holdStrip(){
-  const D = S.draft, have = new Set(D.items.map(it => it.swId).filter(Boolean));
-  const op = swOpenL().filter(x => x.bd < D.date && !have.has(x.id));
-  if (!op.length) return '';
-  return `<div class="hold"><div class="note" style="margin-bottom:4px">보유 중 스윙 — 오늘 팔았으면 눌러요</div>${op.map(x => `<button class="chip" data-act="swSell" data-id="${esc(x.id)}">${esc(x.n)} <span class="note">${md(x.bd)} · ${holdDays(x.bd, D.date)}일</span> 매도 +</button>`).join('')}</div>`;
 }
 /* ===== 기록 = 책: 목차 → 월~금 하루 한 장 → 금요일 다음 '이번 주 결과' 장 → 다음 주 =====
    S.book = 'toc' | {t:'day', d} | {t:'week', mon}. ◀ ▶ 버튼 + 좌우로 밀기. 넘길 때 안 저장한 내용은 저장하고 넘김 */
@@ -1537,6 +1511,46 @@ function swWlRow(x, k){
     : ev != null ? `<span class="${cls(ev)}">${ev > 0 ? '+' : ''}${won(Math.round(ev))}</span><div class="note">평가</div>` : '<span class="note">–</span>';
   return `<tr class="swtr"><td><div style="font-weight:600">${esc(x.n)} ${swBadge(k === 'sell' ? x : {bd: x.bd})}</div><div class="note">${sub}</div></td><td class="n">${val}</td><td class="n">${k === 'sell' && c ? ocb(swOut(x)) : ''}</td></tr>`;
 }
+/* 날짜 장의 스윙 칸 — [스윙 시작]: 종목·매수가·수량·일봉 근거 넣으면 바로 저장(보유 중) / 보유 중 [스윙 끝]: 매도가만 넣으면 바로 저장 */
+function swDayHtml(d){
+  const F = S.swF && S.swF.d === d ? S.swF : null;
+  const started = (S.swings || []).filter(x => x.bd === d), ended = swClosed().filter(x => x.sd === d && x.bd !== d), open = swOpenL().filter(x => x.bd < d);
+  if (!F && !started.length && !ended.length && !open.length) return '';
+  const fin = (k, ph, num) => `<input class="in" data-sf="${k}"${num ? ' data-qn="1" inputmode="numeric"' : ''} value="${esc(F?.[k] || '')}" placeholder="${ph}">`;
+  const row = x => {
+    const c = swCalc(x), done = x.sd && x.sp, hd = holdDays(x.bd, done ? x.sd : d), bet = +x.bp * +x.qty || 0;
+    const tag = done && x.sd === d ? `스윙 끝 · ${hd}일` : x.bd === d ? '스윙 시작' : `보유 ${hd}일째`;
+    const last = !done ? swLast(x) : null, ev = last && bet ? (last.cl - x.bp) * x.qty : null;
+    const val = done && c ? `<b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div>` : ev != null ? `<span class="${cls(ev)}">${ev > 0 ? '+' : ''}${won(Math.round(ev))}</span><div class="note">평가 · ${md(last.d)}</div>` : '<span class="note">보유 중</span>';
+    const ending = F && F.mode === 'end' && F.id === x.id;
+    return `<div class="swd"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><button class="rbody" data-go="swing" data-id="${esc(x.id)}" style="flex:1"><div class="t"><b>${esc(x.n)}</b> <span class="swbg">${tag}</span></div>
+      <div class="note">${md(x.bd)} 매수 ${won(+x.bp)} · ${won(+x.qty)}주 · 배팅 ${eok(bet)}${done ? ` → ${md(x.sd)} 매도 ${won(+x.sp)}` : ''}${x.why ? ' · ' + esc(x.why) : ''}</div></button><div class="swv">${val}</div></div>
+      ${!done && !ending ? `<button class="btn swend" data-act="swEnd" data-id="${esc(x.id)}">스윙 끝</button>` : ''}
+      ${ending ? `<div class="swfm"><label class="f">${md(d)} 매도가${fin('sp', '0', true)}</label><div id="seCalc" class="note">${swEndLine(x, F.sp, d)}</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn primary" data-act="swEndSave" data-id="${esc(x.id)}">끝 · 저장</button><button class="btn" data-act="swFCancel">취소</button></div></div>` : ''}</div>`;
+  };
+  const form = F && F.mode === 'start' ? `<div class="swfm"><div class="note" style="margin-bottom:6px">${md(d)} 스윙 시작 — 저장하면 바로 보유 중에 올라가요</div>
+      <label class="f">종목${fin('n', '예: SK하이닉스')}</label><div class="g2" style="gap:8px"><label class="f">매수가${fin('bp', '0', true)}</label><label class="f">수량${fin('qty', '0', true)}</label></div>
+      <label class="f">일봉 근거${fin('why', '예: 20일선 눌림 · 거래량')}</label><div class="chips" style="margin:6px 0 0">${SW_WHY.map(w => `<button class="chip" data-act="swWhyQ" data-w="${w}">${w}</button>`).join('')}</div>
+      <div id="ssCalc" class="note" style="margin-top:6px">${swStartLine(F)}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn primary" data-act="swStartSave">시작 · 저장</button><button class="btn" data-act="swFCancel">취소</button></div></div>` : '';
+  const list = [...started, ...ended, ...open.filter(x => !started.includes(x))];
+  return `<div class="card swcard"><h2>스윙 <small>일봉 · 누르면 고치기</small></h2>${form}${list.map(row).join('')}</div>`;
+}
+const swStartLine = F => { const b = numv(F?.bp), q = numv(F?.qty); return b && q ? `배팅 ${won(b * q)}원` : '매수가·수량을 넣으면 배팅 금액이 나와요'; };
+function swEndLine(x, sp, d){ const c = numv(sp) ? swCalc({...x, sd: d, sp: numv(sp), pm: null}) : null; return c ? `${holdDays(x.bd, d)}일 · 배팅 ${eok(+x.bp * +x.qty)} · 손익 <b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}원</b> (${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%)` : `${holdDays(x.bd, d)}일 보유 · 매도가를 넣으면 손익이 나와요`; }
+async function swStartSave(){
+  const F = S.swF, d = F.d, n = (F.n || '').trim(), bp = numv(F.bp), qty = numv(F.qty);
+  if (!n || !bp || !qty) return toast('종목·매수가·수량을 넣어 주세요');
+  const id = 'sw-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name = S.aliases[n] || n;
+  if (await put('swings', id, {n: name, bd: d, sd: '', bp, sp: null, qty, why: (F.why || '').trim(), memo: '', pnl: null, updated: Date.now()})) { S.swF = null; toast(`${name} 스윙 시작 — 보유 중`); keepY(); syncLatest(); }
+}
+async function swEndSave(id){
+  const F = S.swF, d = F.d, x = (S.swings || []).find(z => z.id === id), sp = numv(F.sp); if (!x) return;
+  if (!sp) return toast('매도가를 넣어 주세요');
+  const y = {...x, sd: d, sp, pm: null}; delete y.id; const c = swCalc(y); y.pnl = c ? c.pnl : null; y.updated = Date.now();
+  if (await put('swings', id, y)) { S.swF = null; toast(`${x.n} 스윙 끝 · ${holdDays(x.bd, d)}일 · 배팅 ${eok(+x.bp * +x.qty)} · ${man(y.pnl)}`); keepY(); }
+}
+const keepY = () => { const y = $('#view').scrollTop; render(); $('#view').scrollTop = y; };
 function dayPage(d){
   if (!S.draft || S.draft.date !== d) loadDraft(d);
   const dd = S.draft, r = resIn(d, d), mon = monOf(d), wr = resIn(mon, d);
@@ -1546,6 +1560,7 @@ function dayPage(d){
   <div class="card"><h2>종목 <small>손익 비우면 자동 계산</small></h2>
     <div id="itemsBox">${itemsHtml()}</div>
     <div id="sumBox" class="row" style="border-top:2px solid var(--ink);margin-top:12px;padding-top:10px;font-size:14px">${sumHtml()}</div></div>
+  ${swDayHtml(d)}
   <div class="card"><h2>장 · 주도</h2><label class="f">당일 주도<input data-dk="lead" value="${esc(dd.lead)}" placeholder="반도체 — 삼성전기"></label>
     ${macroWriteBox(d)}
     <label class="f" style="margin-top:10px">내 장분위기 메모<textarea data-dk="mood" style="min-height:64px" placeholder="미장, 선물, 지수 흐름 · 시황과 다르게 본 점">${esc(dd.mood)}</textarea></label></div>
@@ -1573,13 +1588,6 @@ async function bookTurn(to){
 async function saveDraft(btn){
   const D = S.draft; if (!D?.date) return;
   if (!DB && !localMode()) { toast('저장 안 됨: 로그인한 상태에서 열어야 저장돼요'); return; }
-  for (const it of D.items.filter(x => x.sw && x.name.trim())) { // 스윙 줄 확인 먼저 (하나라도 틀리면 아무것도 안 바꿈)
-    const bd = it.bd || D.date, n = it.name.trim();
-    if (!numv(it.bp) || !numv(it.qty)) return toast(`${n}: 스윙은 매수가·수량을 넣어 주세요`), false;
-    if (numv(it.sp) && !it.sd) return toast(`${n}: 매도가를 넣었으면 매도일도 넣어 주세요`), false;
-    if (it.sd && !numv(it.sp)) return toast(`${n}: 매도일을 넣었으면 매도가도 넣어 주세요`), false;
-    if (it.sd && it.sd < bd) return toast(`${n}: 매도일이 매수일보다 빨라요`), false;
-  }
   btn.disabled = true; btn.textContent = '저장 중…';
   // 시황 요약도 일지에 같이 저장: 받은 시황 → 직접 입력 → 예전에 저장해 둔 요약 순 (직접 입력을 다 지우면 뺌)
   const prevJ = S.journals.get(D.date) || {}, auto = macroOf(D.date), hand = manualSnap(D.mx);
@@ -1587,16 +1595,9 @@ async function saveDraft(btn){
   const jdoc = {...prevJ, d: D.date, mood: D.mood, lead: D.lead, body: D.body, rule: D.rule, updated: Date.now()};
   if (mac) jdoc.macro = mac; else delete jdoc.macro;
   let ok = await put('journals', D.date, jdoc);
-  const keep = new Set(), keepSw = new Set(), moved = [];
+  const keep = new Set();
   for (const it of D.items.filter(x => x.name.trim())) {
     const name = S.aliases[it.name.trim()] || it.name.trim();
-    if (it.sw) { // 스윙 → 스윙 기록 (매수일·매도일 장 양쪽에 같은 줄로 보임)
-      const id = it.swId || 'sw-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); keepSw.add(id);
-      const ex = (S.swings || []).find(z => z.id === id) || {}, x = {...ex, n: name, bd: it.bd || D.date, sd: it.sd || '', bp: numv(it.bp), sp: it.sd ? numv(it.sp) : null, qty: numv(it.qty), why: (it.why || '').trim(), memo: ex.memo || '', tm: normTm(it.tm) ?? ex.tm ?? null, pm: numv(it.pnl)};
-      delete x.id; const c = swCalc(x); x.pnl = c ? c.pnl : null; x.updated = Date.now();
-      if (x.bd !== D.date && x.sd !== D.date) moved.push(`${name} → ${md(x.bd)}`);
-      ok = (await put('swings', id, x)) && ok; continue;
-    }
     const ex = (it.id && S.byId.get(it.id)) || (S.byDate.get(D.date) || []).find(d => d.n === name);
     const id = ex?.id || dayId(D.date, name); keep.add(id);
     const bp = numv(it.bp), sp = numv(it.sp), qty = numv(it.qty), pnl = pnlIt(it) ?? ex?.pnl ?? null;
@@ -1605,9 +1606,8 @@ async function saveDraft(btn){
       cnt: numv(it.cnt) ?? ex?.cnt ?? 1, tm: normTm(it.tm) ?? ex?.tm ?? null, pnl, w: pnl > 0, updated: Date.now()})) && ok;
   }
   for (const id of D.orig || []) if (!keep.has(id)) ok = (await put('days', id, {deleted: true})) && ok;
-  for (const id of D.origSw || []) if (!keepSw.has(id)) ok = (await put('swings', id, {deleted: true})) && ok;
   btn.disabled = false; btn.textContent = '저장';
-  if (ok) { D.dirty = false; ls.del('tj-draft'); const y = $('#view').scrollTop; loadDraft(D.date); render(); $('#view').scrollTop = y; toast(moved.length ? `저장했어요 · 스윙은 매수일 장으로 옮겼어요 (${moved.join(', ')})` : '저장했어요 — 달력·홈·분석에 바로 반영됐어요'); }
+  if (ok) { D.dirty = false; ls.del('tj-draft'); const y = $('#view').scrollTop; loadDraft(D.date); render(); $('#view').scrollTop = y; toast('저장했어요 — 달력·홈·분석에 바로 반영됐어요'); }
 }
 function keepDraft(){ S.draft.dirty = true; ls.set('tj-draft', S.draft); }
 
@@ -1632,22 +1632,44 @@ function bars(gs, order, top = 5){
 }
 const cntKey = d => { if (!d.ms) return null; const c = entryCount(d); return c === 1 ? '1회' : c === 2 ? '2회' : '3회 이상'; };
 const sizeKey = d => { const s = maxSize(d); return s == null ? null : s <= 0.6 ? '0.6 이하' : s <= 1.0 ? '1.0' : s <= 1.5 ? '1.5' : '2.0 이상'; };
+/* 분석 맨 위: 최근 단타 10번 · 최근 스윙 5번 (새로 적으면 자동으로 최신으로) */
+function recentDayCard(){
+  const last = [...S.days].filter(d => d.pnl != null).sort((a, b) => b.d.localeCompare(a.d) || (timeOf(b) || '').localeCompare(timeOf(a) || '') || (b.updated || 0) - (a.updated || 0)).slice(0, 10);
+  if (!last.length) return '';
+  const r = wld(last), p = sumP(last), W = last.filter(d => outc(d) === 'w'), L = last.filter(d => outc(d) === 'l'), avg = xs => xs.length ? sumP(xs) / xs.length : null;
+  return `<div class="card"><h2>최근 단타 ${last.length}번 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
+    <div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
+    <div class="avgs"><div><span>평균 익절</span><b class="up">${W.length ? '+' + won(Math.round(avg(W))) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? won(Math.round(avg(L))) : '–'}</b></div><div><span>거래당</span><b class="${cls(avg(last))}">${avg(last) > 0 ? '+' : ''}${won(Math.round(avg(last)))}</b></div></div>
+    <div style="margin-top:10px">${tradeRows(last)}</div></div>`;
+}
+function recentSwingCard(){
+  const cl = swClosed().sort((a, b) => b.sd.localeCompare(a.sd) || (b.updated || 0) - (a.updated || 0)).slice(0, 5), op = swOpenL();
+  if (!cl.length && !op.length) return `<div class="card"><h2>최근 스윙 5번</h2><div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div></div>`;
+  const r = {w: 0, d: 0, l: 0}; let p = 0, hs = 0, bet = 0; for (const x of cl) { r[swOut(x)]++; p += swCalc(x).pnl; hs += holdDays(x.bd, x.sd); bet += +x.bp * +x.qty || 0; }
+  return `<div class="card swcard"><h2>최근 스윙 ${cl.length}번 <small>${cl.length ? md(cl.at(-1).sd) + ' ~ ' + md(cl[0].sd) + ' · 끝난 것' : ''}</small></h2>
+    ${cl.length ? `<div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>
+    <div class="avgs"><div><span>평균 보유</span><b>${(hs / cl.length).toFixed(1)}일</b></div><div><span>평균 배팅</span><b>${eok(bet / cl.length)}</b></div><div><span>건당</span><b class="${cls(p)}">${man(p / cl.length)}</b></div></div>
+    <table class="tbl r5" style="margin-top:10px"><tr><th>종목 · 기간</th><th class="n">며칠 · 배팅</th><th class="n">손익</th><th class="n"></th></tr>${cl.map(x => { const c = swCalc(x);
+      return `<tr class="swtr"><td><div style="font-weight:600">${esc(x.n)}</div><div class="note">${md(x.bd)} → ${md(x.sd)}</div></td><td class="n">${holdDays(x.bd, x.sd)}일<div class="note">${eok(+x.bp * +x.qty || 0)}</div></td><td class="n"><b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div></td><td class="n">${ocb(swOut(x))}</td></tr>`; }).join('')}</table>` : ''}
+    ${op.length ? `<div class="note" style="margin-top:8px">보유 중 ${op.length}종목 · ${op.map(x => `${esc(x.n)} ${holdDays(x.bd, null)}일째`).join(' · ')}</div>` : ''}</div>`;
+}
 VIEWS.ana = () => {
-  const aseg = `<div class="seg"><button class="${S.anaMode !== 'swing' ? 'on' : ''}" data-act="anaMode" data-m="day">당일</button><button class="${S.anaMode === 'swing' ? 'on' : ''}" data-act="anaMode" data-m="swing">스윙</button></div>`;
+  if (!/^\d{4}$/.test(S.period)) S.period = today().slice(0, 4); // 분석은 한 해씩 « » 로 넘김
+  const top = recentDayCard() + recentSwingCard();
   const docsBtn = `<button class="card tap lrow" data-go="docs" style="width:100%"><div class="rbody"><div class="t"><b>자료</b></div><div class="s">연도별 트레이딩 정리 · 매매 분석 결론 · 종목 리서치</div></div>${chev}</button>`;
   const all = S.days.filter(d => inPer(d.d)), ds = coreF(all), es = coreE(S.st.entries.filter(e => inPer(e.d)));
-  const chips = `<div class="chips"><button class="chip ${S.core ? 'on' : ''}" data-act="core">${S.core ? '핵심 매매만 ✓' : '핵심 매매만'}</button>${[['all', '전체'], ['r90', '최근 90일'], ...yearsOf().map(y => [y, y + '년'])].map(([k, l]) => `<button class="chip ${S.period === k ? 'on' : ''}" data-per="${k}">${l}</button>`).join('')}</div>`;
-  if (S.anaMode === 'swing') return {title: '분석', html: aseg + chips.replace(/<button class="chip[^"]*" data-act="core">[^<]*<\/button>/, '') + swingAna() + docsBtn};
-  if (!ds.length) return {title: '분석', html: aseg + memoCard(true) + chips + '<div class="empty">이 기간에 기록이 없어요.</div>' + docsBtn};
+  const chips = `<div class="chips"><button class="chip ${S.core ? 'on' : ''}" data-act="core">${S.core ? '핵심 매매만 ✓' : '핵심 매매만'}</button></div>`;
+  const ybar = `<div class="card ycard">${yearBar(+S.period, 'anaYr')}<div class="note" style="text-align:center">아래 분석은 이 해 기록만 · « » 로 다른 해</div></div>`;
+  const swY = swingAna();
+  if (!ds.length) return {title: '분석', html: top + ybar + memoCard(true) + chips + '<div class="empty">이 해에 단타 기록이 없어요.</div>' + swY + docsBtn};
   const p = sumP(ds);
   const a30 = anchorMinus(30), a120 = anchorMinus(120), rec = coreF(S.days.filter(d => d.d > a30)), old = coreF(S.days.filter(d => d.d <= a30 && d.d > a120));
   const rate = (x, f) => x.length ? x.filter(f).length / x.length : null;
   const M = [['승률', x => { const r = wld(x); return r.w + r.l ? r.w / (r.w + r.l) : null; }, true], ['비주도주 비율', x => rate(x, d => d.g === '잡주(비주도)'), false], ['고가권·최고가 부근 매수 비율', x => rate(x.filter(d => d.pos != null), d => d.pos >= 0.8), false], ['시가 아래 진입 비율', x => rate(x.filter(d => norm(d).open), d => norm(d).open === '시가 아래(회복 전)'), false], ['2회 이상 진입 비율', x => rate(x.filter(d => d.ms), d => entryCount(d) >= 2), false]];
   const fm = v => v == null ? '–' : Math.round(v * 100) + '%';
-  const months = group(ds, d => d.d.slice(0, 7)).sort((a, b) => a.k.localeCompare(b.k)).slice(-24);
-  return {title: '분석', html: aseg + memoCard(true) + chips + `<div class="note" style="margin:-4px 2px 10px">${S.core ? `핵심 매매 = 그 달 손익 규모의 5% 이상을 차지한 매매 · ${ds.length}건 / 전체 ${all.length}건 · 짤짤이 제외` : `전체 ${all.length}건`}</div><div class="card"><div class="muted">${S.period === 'all' ? '전체 기간' : S.period === 'r90' ? '최근 90일' : S.period + '년'} 순손익 ${S.core ? '(핵심 매매)' : ''}</div><div class="big num ${cls(p)}">${man(p)}</div>${kpis(ds)}</div>
+  return {title: '분석', html: top + ybar + memoCard(true) + chips + `<div class="note" style="margin:-4px 2px 10px">${S.core ? `핵심 매매 = 그 달 손익 규모의 5% 이상을 차지한 매매 · ${ds.length}건 / 전체 ${all.length}건 · 짤짤이 제외` : `전체 ${all.length}건`}</div><div class="card"><div class="muted">${S.period}년 단타 순손익 ${S.core ? '(핵심 매매)' : ''}</div><div class="big num ${cls(p)}">${man(p)}</div>${kpis(ds)}</div>
   ${S.macro ? `<div class="memo" style="margin-bottom:12px">${macroMemoLine()}</div>` : ''}${entryAnaCard(ds)}
-  ${summaryCard(all, '이 기간은')}
+  ${summaryCard(all, `${S.period}년은`)}
   <div class="card"><h2>개선 추적 <small>최근 30일 vs 그 전 90일 · 기준 ${S.days[0]?.d || ''}</small></h2><table class="tbl"><tr><th style="width:auto">지표</th><th class="n" style="width:auto">최근 30일</th><th class="n" style="width:auto">이전 90일</th><th class="n" style="width:auto"></th></tr>
     ${M.map(([l, f, hi]) => { const r = f(rec), o = f(old), dv = r != null && o != null ? r - o : null; const good = dv == null || Math.abs(dv) < 0.01 ? '' : (dv > 0) === hi ? 'g' : 'b';
       return `<tr><td>${l}</td><td class="n"><b>${fm(r)}</b></td><td class="n">${fm(o)}</td><td class="n" style="color:${good === 'g' ? 'var(--good)' : good === 'b' ? 'var(--up)' : 'var(--muted)'}">${good === 'g' ? '좋아짐' : good === 'b' ? '나빠짐' : '–'}</td></tr>`; }).join('')}</table>
@@ -1670,7 +1692,7 @@ VIEWS.ana = () => {
   <div class="sub"><h2>고점 셋업 <small>진입 단위</small></h2>${bars(group(es, e => e.su))}</div>
   </div></details>
   <div class="card"><h2>주별 손익 <small>최근 20주 중 큰 5주</small></h2>${(() => { const wk = group(ds, d => monOf(d.d)).sort((a, b) => a.k.localeCompare(b.k)).slice(-20).map(g => ({...g, k: g.k.slice(2, 4) + '년 ' + weekName(g.k)})); return bars(wk, wk.map(g => g.k)); })()}</div>
-  <div class="card"><h2>월별 손익 <small>큰 5달</small></h2>${bars(months, months.map(m => m.k))}</div>${docsBtn}`};
+  ${swY}${docsBtn}`};
 };
 
 /* ---------- 규칙 ---------- */
@@ -1996,14 +2018,14 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'addItem') { S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); keepDraft(); const ins = document.querySelectorAll('[data-ik=name]'); ins[ins.length - 1]?.focus(); return; }
-  if (act === 'swTog' || act === 'swSell') {
-    if (act === 'swTog') { const it = S.draft.items[+ds.i]; if (!it) return; if (it.sw) { it.sw = 0; delete it.swId; } else { it.sw = 1; it.bd = it.bd || S.draft.date; it.sd = it.sd || ''; } }
-    else { const x = (S.swings || []).find(z => z.id === ds.id); if (!x) return; const its = S.draft.items; if (its.length === 1 && !its[0].name.trim()) its.pop(); its.push(swItem(x, S.draft.date)); }
-    $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); $('#sumBox').innerHTML = sumHtml(); return keepDraft();
-  }
+  if (act === 'swStart' || act === 'swEnd') { S.swF = act === 'swStart' ? {d: S.draft.date, mode: 'start'} : {d: S.draft.date, mode: 'end', id: ds.id}; keepY(); const el = document.querySelector(act === 'swStart' ? '[data-sf=n]' : '[data-sf=sp]'); if (el) { el.scrollIntoView({block: 'center'}); el.focus(); } return; }
+  if (act === 'swFCancel') { S.swF = null; return keepY(); }
+  if (act === 'swStartSave') return swStartSave();
+  if (act === 'swEndSave') return swEndSave(ds.id);
+  if (act === 'swWhyQ') { if (!S.swF) return; const v = (S.swF.why || '').trim(); S.swF.why = v ? v + ' · ' + ds.w : ds.w; const e = document.querySelector('[data-sf=why]'); if (e) e.value = S.swF.why; return; }
   if (act === 'delItem') { S.draft.items.splice(+ds.i, 1); if (!S.draft.items.length) S.draft.items.push(blankItem()); $('#itemsBox').innerHTML = itemsHtml(); fitNums($('#itemsBox')); $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
   if (act === 'save') { await saveDraft(b); syncMarket(); return; }
-  if (act === 'anaMode') { S.anaMode = ds.m; return render(); }
+  if (act === 'anaYr') { S.period = ds.y; return render(); }
   if (act === 'swNew') { S.swNew = null; return go({v: 'swing', id: 'sw-' + Date.now().toString(36)}); }
   if (act === 'swAll') { S.swAll = true; return render(); }
   if (act === 'swWhy') { const e = document.getElementById('sw_why'); if (e) { e.value = e.value.trim() ? e.value.trim() + ' · ' + ds.w : ds.w; } return; }
@@ -2020,10 +2042,7 @@ document.addEventListener('click', async e => {
   if (act === 'bookWeek') { return bookTurn({t: 'week', mon: monOf(today())}); }
   if (act === 'bookDay') { return bookTurn({t: 'day', d: ds.d}); }
   if (act === 'calM') { S.calM = ds.m; return render(); }
-  if (act === 'calY') { const m = S.calM || (S.draft?.date || today()).slice(0, 7), ys = calYears().map(Number), [y, mo] = m.split('-').map(Number); const ny = ys[(ys.indexOf(y) + 1) % ys.length] ?? y; S.calM = calShift(ny, mo); S.calPick = true; return render(); }
-  if (act === 'calPickY') { const m = S.calM || (S.draft?.date || today()).slice(0, 7); S.calM = calShift(+ds.y, +m.slice(5, 7)); S.calPick = true; return render(); }
-  if (act === 'calPickM') { S.calM = ds.m; S.calPick = false; return render(); }
-  if (act === 'calPickX') { S.calPick = false; return render(); }
+  if (act === 'calYr') { const m = S.calM || (S.draft?.date || today()).slice(0, 7); S.calM = calShift(+ds.y, +m.slice(5, 7)); return render(); }
   if (act === 'saveDay' || act === 'delDay') {
     const d = S.byId.get(cur().id); if (!d) return;
     if (act === 'delDay') { if (ds.sure !== '1') { ds.sure = '1'; b.textContent = '한 번 더 누르면 삭제'; return; } if (await put('days', d.id, {deleted: true})) { toast('삭제했어요'); back(); } return; }
@@ -2127,6 +2146,9 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { S.q = t.value; render(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
   if (t.id === 'dq') { S.dq = t.value; render(); const q = $('#dq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); return; }
   if (ds.sk || (t.id || '').startsWith('sw_')) { if (ds.sk) fmtInput(t); const c = $('#swCalc'); if (c) c.innerHTML = swCalcLine(swForm()); return; }
+  if (ds.sf) { if (!S.swF) return; if (ds.qn) fmtInput(t); S.swF[ds.sf] = t.value;
+    const sc = $('#ssCalc'); if (sc) sc.innerHTML = swStartLine(S.swF);
+    const ec = $('#seCalc'); if (ec && S.swF.id) { const x = (S.swings || []).find(z => z.id === S.swF.id); if (x) ec.innerHTML = swEndLine(x, S.swF.sp, S.swF.d); } return; }
   if (!S.draft) return;
   if (ds.mx) { if (!S.draft.mx || typeof S.draft.mx !== 'object') S.draft.mx = {}; S.draft.mx[ds.mx] = t.value; keepDraft(); const pv = $('#mxPrev'); if (pv) pv.innerHTML = manualPreview(S.draft.mx); return; }
   if (ds.dk) {
@@ -2137,7 +2159,7 @@ document.addEventListener('input', e => {
   if (ds.fee) { const v = parseFloat(t.value); try { if (!isNaN(v)) localStorage.setItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate', String(v)); else localStorage.removeItem(ds.fee === 'fee' ? 'tj-fee-rate' : 'tj-tax-rate'); } catch (e) {} S.draft.items.forEach((it, i) => { const sb = document.querySelector(`[data-sub="${i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(i); const pi = document.querySelector(`[data-ik=pnl][data-i="${i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; }); $('#sumBox').innerHTML = sumHtml(); return; }
   if (ds.reK != null && S.rEdit) { const it = S.rEdit.items[+ds.reI]; if (it) { it[ds.reK] = t.value; S.rEdit.dirty = true; } return; }
   if (ds.ik === 'tm') { const dg = t.value.replace(/\D/g, '').slice(0, 4); t.value = dg.length === 4 ? dg.slice(0, 2) + ':' + dg.slice(2) : dg; fitInput(t); }
-  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(+ds.i); } if (['bp', 'sp', 'qty', 'bd', 'sd'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
+  if (ds.ik) { if (NUM_KEYS.includes(ds.ik)) { fmtInput(t); fitInput(t); } const it = S.draft.items[+ds.i]; it[ds.ik] = t.value; { const sb = document.querySelector(`[data-sub="${ds.i}"]`); if (sb) sb.innerHTML = costLine(it); tonePnl(+ds.i); } if (['bp', 'sp', 'qty'].includes(ds.ik)) { const pi = document.querySelector(`[data-ik=pnl][data-i="${ds.i}"]`); const a2 = autoP(it); if (pi) pi.placeholder = a2 != null ? won(a2) : '손익'; } $('#sumBox').innerHTML = sumHtml(); return keepDraft(); }
 });
 
 /* ================= 시작 ================= */
