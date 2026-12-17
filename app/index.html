@@ -217,6 +217,8 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .tl .tlb{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.tl .tlb b{font-size:15px}
 .tl .tlv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tl .tlo{min-width:38px;text-align:center}
 .tlx{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;min-width:36px;height:36px;font-size:18px;padding:0 6px}.tlx.arm{color:#fff;background:var(--up);border-color:var(--up);font-size:12px;font-weight:700}
+.dlab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
+.swsum{margin-top:6px;font-size:13.5px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--swy) 14%,var(--panel))}
 .swst{background:color-mix(in srgb,var(--swy) 26%,var(--panel));border-color:color-mix(in srgb,var(--swy) 70%,var(--line));color:var(--ink);font-weight:700}
 .swcard{border-left:4px solid var(--swy)}.swd{border-top:1px solid var(--line);padding:10px 0}.swd:first-of-type{border-top:0}.swd .rbody{text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-width:0}.swd .t{font-size:15px}
 .swend{margin-top:8px;min-height:36px;padding:4px 16px;font-size:13.5px;font-weight:700;border-color:color-mix(in srgb,var(--swy) 70%,var(--line))}
@@ -312,7 +314,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.17.2350'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.17.2355'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -894,7 +896,9 @@ const swOut = x => { const c = swCalc(x); if (!c) return null; return c.r >= 0 ?
 const swAsDay = x => { const c = swCalc(x); return {id: 'sw-' + x.id, d: x.sd, n: x.n, bp: +x.bp, sp: +x.sp, qty: +x.qty, amt: +x.bp * +x.qty || null, cnt: 1, pnl: c ? c.pnl : 0, sw: x}; };
 const swClosed = () => (S.swings || []).filter(x => x.sd && x.sp);
 const swSoldIn = (a, b) => swClosed().filter(x => x.sd >= a && x.sd <= b).map(swAsDay); // 기록 결과엔 스윙도 매도일에 같이 셈
-const resIn = (a, b) => resOf([...daysIn(a, b), ...swSoldIn(a, b)]);
+const resIn = (a, b) => resOf(daysIn(a, b)); // 단타만 — 스윙 손익은 섞지 않고 따로(swRes)
+const swRes = (a, b) => { const xs = swSoldIn(a, b), r = wld(xs); return {n: xs.length, w: r.w, d: r.d, l: r.l, p: sumP(xs)}; };
+const swResLine = (sr, pre = '') => sr.n ? `<div class="swsum">${pre}<span class="swk">스윙</span> 끝 <b>${sr.n}</b>건 · <span class="up">${sr.w}</span>·<span class="gd">${sr.d}</span>·<span class="dn">${sr.l}</span> · <b class="${cls(sr.p)}">${sr.p > 0 ? '+' : ''}${won(sr.p)}</b></div>` : '';
 const swBadge = x => `<span class="swbg">스윙 ${x.sd && x.sp ? holdDays(x.bd, x.sd) + '일' : '매수'}</span>`;
 const swOpenL = () => (S.swings || []).filter(x => !x.sd || !x.sp);
 function swLast(x){ const m = S.mkLast; if (!m || !m.rows) return null; const k = nmz(x.n), r = m.rows[k]; return r ? {cl: r, d: m.d} : null; }
@@ -1528,20 +1532,20 @@ function tocPage(){
 }
 function weekBlocks(mon, inline){
   const fri = addD(mon, 4), prev = addD(mon, -7);
-  const cur = resIn(mon, fri), last = resIn(prev, addD(prev, 4));
+  const cur = resIn(mon, fri), last = resIn(prev, addD(prev, 4)), scur = swRes(mon, fri), slast = swRes(prev, addD(prev, 4));
   const diff = (a, b, isMoney) => { const v = a - b; if (!v) return '<span class="note">=</span>'; return `<span class="${isMoney ? cls(v) : 'note'}">${v > 0 ? '▲' : '▼'}${isMoney ? man(Math.abs(v)).replace(/^\+/, '') : Math.abs(v)}</span>`; };
   const row = (lab, a, b, c, money) => `<tr><th>${lab}</th><td class="n ${c || ''}"><b>${money ? man(a) : a}</b></td><td class="n">${money ? man(b) : b}</td><td class="n">${diff(a, b, money)}</td></tr>`;
   const days = inline ? weekLog(mon) : [0, 1, 2, 3, 4].map(i => addD(mon, i)).map(d => { const r = resIn(d, d);
-    return `<button class="lrow wkd" data-act="bookDay" data-d="${d}"><div style="width:58px"><b>${+d.slice(5, 7)}.${+d.slice(8)}</b> <span class="note">${wd(d)}</span></div><div style="flex:1;font-size:13px">${resLine(r)}</div>${chev}</button>`; }).join('');
-  const weeks = [3, 2, 1, 0].map(k => addD(mon, -7 * k)).map(m => ({m, r: resIn(m, addD(m, 4))}));
-  const trend = weeks.map(({m, r}) => `<tr${m === mon ? ' class="on"' : ''}><td>${weekName(m)}</td><td class="n">${r.ent}회</td><td class="n"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></td><td class="n"><b class="${cls(r.p)}">${man(r.p)}</b></td></tr>`).join('');
+    return `<button class="lrow wkd" data-act="bookDay" data-d="${d}"><div style="width:58px"><b>${+d.slice(5, 7)}.${+d.slice(8)}</b> <span class="note">${wd(d)}</span></div><div style="flex:1;font-size:13px">${resLine(r)}${swResLine(swRes(d, d))}</div>${chev}</button>`; }).join('');
+  const weeks = [3, 2, 1, 0].map(k => addD(mon, -7 * k)).map(m => ({m, r: resIn(m, addD(m, 4)), s: swRes(m, addD(m, 4))})), hasSw = weeks.some(w => w.s.n);
+  const trend = weeks.map(({m, r, s}) => `<tr${m === mon ? ' class="on"' : ''}><td>${weekName(m)}</td><td class="n">${r.ent}회</td><td class="n"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></td><td class="n"><b class="${cls(r.p)}">${man(r.p)}</b></td>${hasSw ? `<td class="n">${s.n ? `<b class="${cls(s.p)}">${man(s.p)}</b>` : '<span class="note">–</span>'}</td>` : ''}</tr>`).join('');
   return `<div class="card"><h2>${inline ? '이번 주 결과 · ' : ''}${weekName(mon)}${inline ? '' : ' 결과'} <small>${+mon.slice(5, 7)}.${+mon.slice(8)} ~ ${+fri.slice(5, 7)}.${+fri.slice(8)}</small></h2>
-      <div style="margin:4px 0 10px">${resLine(cur, true)}</div>
+      <div style="margin:4px 0 10px"><span class="dlab">단타</span>${resLine(cur, true)}${swResLine(scur)}</div>
       <table class="tbl wk"><tr><th></th><th class="n">이번 주</th><th class="n">전주</th><th class="n">차이</th></tr>
-      ${row('진입', cur.ent, last.ent)}${row('수익', cur.w, last.w, 'up')}${row('본절', cur.d, last.d, 'gd')}${row('손실', cur.l, last.l, 'dn')}${row('손익', cur.p, last.p, '', true)}</table>
-      <div class="note" style="margin-top:6px">수익·본절·손실은 종목·일 단위 (순손익 0% 이상 수익 · -0.4%까지 본절 · 그 밑 손실) · <span class="swk">스윙</span>은 매도일에 같이 셈</div></div>
+      ${row('진입', cur.ent, last.ent)}${row('수익', cur.w, last.w, 'up')}${row('본절', cur.d, last.d, 'gd')}${row('손실', cur.l, last.l, 'dn')}${row('단타 손익', cur.p, last.p, '', true)}${scur.n || slast.n ? row('<span class="swk">스윙 손익</span>', scur.p, slast.p, '', true) : ''}</table>
+      <div class="note" style="margin-top:6px">진입·수익·본절·손실·단타 손익은 단타만 (순손익 0% 이상 수익 · -0.4%까지 본절 · 그 밑 손실) · <span class="swk">스윙</span>은 따로, 끝난 날 기준</div></div>
     <div class="card"><h2>${inline ? '이번 주 기록' : '요일별'}</h2>${days}</div>
-    <div class="card"><h2>최근 4주 흐름</h2><table class="tbl wk"><tr><th>주</th><th class="n">진입</th><th class="n">수익·본절·손실</th><th class="n">손익</th></tr>${trend}</table></div>`;
+    <div class="card"><h2>최근 4주 흐름</h2><table class="tbl wk"><tr><th>주</th><th class="n">진입</th><th class="n">수익·본절·손실</th><th class="n">단타</th>${hasSw ? '<th class="n"><span class="swk">스윙</span></th>' : ''}</tr>${trend}</table></div>`;
 }
 function weekPage(mon){ return pagerHtml({t: 'week', mon}) + weekBlocks(mon, false); }
 /* 목차(달력) 아래에 펼쳐 보이는 그 주 기록: 요일마다 종목·매수→매도·손익, 주도·복기·내일 규칙 */
@@ -1549,7 +1553,8 @@ function weekLog(mon){
   return [0, 1, 2, 3, 4].map(i => addD(mon, i)).filter(d => d <= today()).map(d => {
     const xs = S.byDate.get(d) || [], j = S.journals.get(d) || {}, r = resIn(d, d);
     const swS = swClosed().filter(x => x.sd === d), swB = (S.swings || []).filter(x => x.bd === d && x.sd !== d), any = xs.length || swS.length;
-    const head = `<div class="wlh"><b>${md(d)}</b> <span class="note">${wd(d)}</span><span class="sp"></span>${any ? `<span class="note">${r.ent}진입</span> <span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span> <b class="${cls(r.p)}">${man(r.p)}</b>` : (swB.length ? '<span class="note">스윙 매수</span>' : '<span class="note">매매 없음</span>')}</div>`;
+    const sp = sumP(swS.map(swAsDay));
+    const head = `<div class="wlh"><b>${md(d)}</b> <span class="note">${wd(d)}</span><span class="sp"></span>${xs.length ? `<span class="note">${r.ent}진입</span> <span class="w3"><span class="up">${r.w}</span>·<span class="gd">${r.d}</span>·<span class="dn">${r.l}</span></span> <b class="${cls(r.p)}">${man(r.p)}</b>` : ''}${swS.length ? ` <span class="swk">스윙 ${man(sp)}</span>` : ''}${!any ? (swB.length ? '<span class="note">스윙 매수</span>' : '<span class="note">매매 없음</span>') : ''}</div>`;
     const rows = xs.length || swS.length || swB.length ? `<table class="tbl r5">${xs.map(x => { const o = outc(x), rt = retOf(x), sub = [x.bp && x.sp ? `${won(x.bp)} → ${won(x.sp)}` : x.bp ? `${won(x.bp)} 매수 · 매도 전` : '', x.qty ? `${won(x.qty)}주` : '', timeOf(x) ? `진입 ${timeOf(x)}` : ''].filter(Boolean).join(' · ');
       return `<tr><td><div style="font-weight:600">${esc(x.n)}</div>${sub ? `<div class="note">${sub}</div>` : ''}</td><td class="n">${x.pnl == null ? '<span class="note">–</span>' : `<b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}</b>`}${rt != null ? `<div class="note">${rt >= 0 ? '+' : ''}${rt.toFixed(2)}%</div>` : ''}</td><td class="n">${ocb(o)}</td></tr>`; }).join('')}${swS.map(x => swWlRow(x, 'sell')).join('')}${swB.map(x => swWlRow(x, 'buy')).join('')}</table>` : '';
     const memo = [j.lead ? `<div><b>주도</b> ${esc(j.lead)}</div>` : '', j.body ? `<div class="wlb">${esc(j.body)}</div>` : '', j.rule ? `<div><b>내일 규칙</b> ${esc(j.rule)}</div>` : ''].join('');
@@ -1606,10 +1611,10 @@ async function swEndSave(id){
 const keepY = () => { const y = $('#view').scrollTop; render(); $('#view').scrollTop = y; };
 function dayPage(d){
   if (!S.draft || S.draft.date !== d) loadDraft(d);
-  const dd = S.draft, r = resIn(d, d), mon = monOf(d), wr = resIn(mon, d);
+  const dd = S.draft, r = resIn(d, d), mon = monOf(d), wr = resIn(mon, d), sr = swRes(d, d), swr = swRes(mon, d);
   return pagerHtml({t: 'day', d}) + `<div class="card dayhead"><div class="row"><h2 style="margin:0">${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${wd(d)})</h2><span class="sp"></span><span class="note">${weekName(mon)}</span></div>
-      <div style="margin-top:8px">${resLine(r, true)}</div>
-      <div class="note" style="margin-top:6px">이번 주 누적 ${wr.n ? `진입 ${wr.ent}회 · 수익 ${wr.w} · 본절 ${wr.d} · 손실 ${wr.l} · <b class="${cls(wr.p)}">${man(wr.p)}</b>` : '아직 없음'}</div></div>
+      <div style="margin-top:8px"><span class="dlab">단타</span>${resLine(r, true)}${swResLine(sr)}</div>
+      <div class="note" style="margin-top:6px">이번 주 누적 단타 ${wr.n ? `진입 ${wr.ent}회 · 수익 ${wr.w} · 본절 ${wr.d} · 손실 ${wr.l} · <b class="${cls(wr.p)}">${man(wr.p)}</b>` : '아직 없음'}${swr.n ? ` · <span class="swk">스윙</span> ${swr.n}건 <b class="${cls(swr.p)}">${man(swr.p)}</b>` : ''}</div></div>
   <div class="card"><h2>거래 <small>[추가]하면 바로 저장 · 줄 누르면 고치기</small></h2>
     <div id="itemsBox">${itemsHtml()}</div></div>
   ${swDayHtml(d)}
