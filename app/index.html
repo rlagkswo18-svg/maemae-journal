@@ -220,7 +220,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 .dlab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}
 .swsum{margin-top:6px;font-size:13.5px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--swy) 14%,var(--panel))}
 .rjw{margin:8px 0 4px}.rjn{font-size:11px;margin-top:3px}
-.foldb{display:block;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-height:38px;font-size:13.5px;font-weight:600}
+.foldb{display:block;width:100%;margin:8px 0 10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-height:38px;font-size:13.5px;font-weight:600}
 .rjl{padding:8px 0 10px;border-top:1px solid var(--line)}.rjl:first-of-type{border-top:0;padding-top:2px}
 .rjh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.rjh b{font-size:15px}.rjl.ssw .rjh b{color:var(--sw)}.rjh .note{font-size:12.5px}
 .rjm{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:340px}.rjm i{font-style:normal;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
@@ -325,7 +325,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.18.0040'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.18.0050'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1095,8 +1095,8 @@ function monthEntryCard(){
 /* 전적 칸 줄([익][본][손], 왼쪽이 최근) · 거래 목록 접기(접은 상태는 기억) */
 const OK1 = {w: '익', d: '본', l: '손', o: '전'};
 const jRow = outs => outs.length ? `<div class="rjw"><div class="rjm">${outs.map(x => `<i class="${x.o}" title="${esc(x.tip)}">${OK1[x.o]}</i>`).join('')}</div><div class="note rjn">왼쪽이 최근</div></div>` : '';
-const isFold = k => !!(ls.get('tj-fold', {}) || {})[k];
-const foldBox = (k, lab, body) => { const f = isFold(k); return `<button class="foldb" data-act="fold" data-k="${k}">${lab} ${f ? '펼치기 ▾' : '접기 ▴'}</button>${f ? '' : body}`; };
+const isFold = k => (ls.get('tj-fold', {}) || {})[k] !== false; // 처음엔 접혀 있음 — [보기] 누르면 펼침
+const foldBox = (k, lab, body) => { const f = isFold(k); return `<button class="foldb${f ? '' : ' on'}" data-act="fold" data-k="${k}">${f ? `${lab} 보기 ▾` : `${lab} 접기 ▴`}</button>${f ? '' : body}`; };
 function recentTradesCard(n = 10){
   const last = [...S.days].filter(d => d.pnl != null && !isSL(d)).sort((a, b) => b.d.localeCompare(a.d) || (timeOf(b) || '').localeCompare(timeOf(a) || '') || (b.updated || 0) - (a.updated || 0)).slice(0, n);
   if (!last.length) return '';
@@ -1107,9 +1107,9 @@ function recentTradesCard(n = 10){
   return `<div class="card"><h2>최근 단타 ${last.length}개 <small>${md(last.at(-1).d)} ~ ${md(last[0].d)}</small></h2>
     <div class="r10s"><span class="up">익절 <b>${g.w.length}</b></span><span class="gd">본절 <b>${g.d.length}</b></span><span class="dn">손절 <b>${g.l.length}</b></span><span>진입 <b>${tradesOf(last)}</b>회</span><span>합계 <b class="${cls(sumP(last))}">${man(sumP(last))}</b></span></div>
     ${jRow(last.map(d => ({o: outc(d), tip: `${d.d} ${d.n} ${man(d.pnl)}`})))}
-    <div class="avgs"><div><span>평균 이익 (익절)</span><b class="up">${aw != null ? '+' + won(Math.round(aw)) : '–'}</b></div><div><span>평균 손실 (손절)</span><b class="dn">${al != null ? won(Math.round(al)) : '–'}</b></div><div><span>거래당 평균</span><b class="${cls(aa)}">${aa > 0 ? '+' : ''}${won(Math.round(aa))}</b></div></div>
-    <div style="margin:10px 0 4px;font-weight:700;font-size:13.5px">진입 시간대 <span class="note">건수 · 익절·본절·손절 · 손익</span></div>${tbHtml}
-    ${foldBox('d', `거래 ${last.length}개`, `<div style="margin-top:6px">${tradeRows(last)}</div>`)}</div>`;
+    ${foldBox('d', `거래 ${last.length}번`, `<div style="margin-top:6px">${tradeRows(last)}</div>` + `<div class="avgs"><div><span>평균 이익 (익절)</span><b class="up">${aw != null ? '+' + won(Math.round(aw)) : '–'}</b></div><div><span>평균 손실 (손절)</span><b class="dn">${al != null ? won(Math.round(al)) : '–'}</b></div><div><span>거래당 평균</span><b class="${cls(aa)}">${aa > 0 ? '+' : ''}${won(Math.round(aa))}</b></div></div>
+    <div style="margin:10px 0 4px;font-weight:700;font-size:13.5px">진입 시간대 <span class="note">건수 · 익절·본절·손절 · 손익</span></div>${tbHtml}`)}
+</div>`;
 }
 /* 홈: 이번 주 · 저번주 거래 */
 function weeksTradesCard(){
@@ -1713,7 +1713,7 @@ function recentDay(){
   const r = wld(last), p = sumP(last), W = last.filter(d => outc(d) === 'w'), L = last.filter(d => outc(d) === 'l'), avg = xs => xs.length ? sumP(xs) / xs.length : null;
   const avgs = `<div class="avgs"><div><span>평균 익절</span><b class="up">${W.length ? '+' + won(Math.round(avg(W))) : '–'}</b></div><div><span>평균 손절</span><b class="dn">${L.length ? won(Math.round(avg(L))) : '–'}</b></div><div><span>거래당</span><b class="${cls(avg(last))}">${avg(last) > 0 ? '+' : ''}${won(Math.round(avg(last) || 0))}</b></div></div>`;
   const marks = jRow(last.map(d => ({o: outc(d), tip: `${d.d} ${d.n} ${man(d.pnl)}`})));
-  return {last, r, p, marks, list: last.length ? avgs + foldBox('d', `거래 ${last.length}개`, `<div style="margin-top:6px">${tradeRows(last)}</div>`) : '<div class="note">아직 없어요</div>'};
+  return {last, r, p, marks, list: last.length ? foldBox('d', `거래 ${last.length}번`, `<div style="margin-top:6px">${tradeRows(last)}</div>` + avgs) : '<div class="note">아직 없어요</div>'};
 }
 function recentSw(){
   const legs = S.days.filter(slSell).map(d => ({leg: 1, n: d.n, sd: d.d, d}));
@@ -1724,7 +1724,7 @@ function recentSw(){
       return `<tr class="swtr"><td><div style="font-weight:600">${esc(x.n)}</div><div class="note">${md(x.bd)} → ${md(x.sd)}</div></td><td class="n">${holdDays(x.bd, x.sd)}일<div class="note">${eok(+x.bp * +x.qty || 0)}</div></td><td class="n"><b class="${cls(c.pnl)}">${c.pnl > 0 ? '+' : ''}${won(c.pnl)}</b><div class="note">${c.r >= 0 ? '+' : ''}${c.r.toFixed(2)}%</div></td><td class="n">${ocb(swOut(x))}</td></tr>`; }).join('')}</table>`;
   const opl = op.length ? `<div class="note" style="margin-top:8px">보유 중 ${op.length}종목 · ${op.map(x => `${esc(x.n)} ${holdDays(x.bd, null)}일째`).join(' · ')}</div>` : '';
   const marks = jRow(cl.map(x => x.leg ? {o: outc(x.d) === 'o' ? 'd' : outc(x.d), tip: `${x.sd} ${x.n} ${man(x.d.pnl)}`} : {o: swOut(x), tip: `${x.sd} ${x.n} ${man(swCalc(x).pnl)}`}));
-  return {cl, op, r, p, marks, list: (cl.length ? avgs + foldBox('s', `거래 ${cl.length}개`, tbl) : '<div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div>') + opl};
+  return {cl, op, r, p, marks, list: (cl.length ? foldBox('s', `거래 ${cl.length}번`, tbl + avgs) : '<div class="note">아직 없어요 — 기록 탭 날짜 장에서 [스윙 시작]으로 적어요</div>') + opl};
 }
 const r10line = (r, p) => `<div class="r10s"><span class="up">익절 <b>${r.w}</b></span><span class="gd">본절 <b>${r.d}</b></span><span class="dn">손절 <b>${r.l}</b></span><span>승률 <b>${pct(r.w, r.w + r.l)}</b></span><span>합계 <b class="${cls(p)}">${man(p)}</b></span></div>`;
 function recentDayCard(){
@@ -2099,7 +2099,7 @@ document.addEventListener('click', async e => {
     finally { b.disabled = false; }
     return;
   }
-  if (act === 'fold') { const f = ls.get('tj-fold', {}) || {}; f[ds.k] = !f[ds.k]; ls.set('tj-fold', f); return keepY(); }
+  if (act === 'fold') { const f = ls.get('tj-fold', {}) || {}; f[ds.k] = !isFold(ds.k); ls.set('tj-fold', f); return keepY(); }
   if (act === 'tAdd') return tAdd();
   if (act === 'tEdit') return tEdit(ds.id);
   if (act === 'tCancel') { S.draft.items = [blankItem()]; return keepY(); }
