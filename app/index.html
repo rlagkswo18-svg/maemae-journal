@@ -334,7 +334,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.29.0050'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.29.0110'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -620,7 +620,7 @@ async function connect(){
       db.collection(BASE + k).onSnapshot(snap => {
         clearTimeout(timer); S.dbState = 'on';
         const mp = S.db[k]; mp.clear(); for (const doc of snap.docs) mp.set(doc.id, doc.data());
-        rebuild(); if (cur().v !== 'write') render();
+        rebuild(); if (k === 'days' && !S.snapDays) { S.snapDays = true; setTimeout(syncMine, 0); } if (k === 'swings' && !S.snapSw) { S.snapSw = true; setTimeout(syncMine, 0); } if (cur().v !== 'write') render();
       }, () => { S.dbState = 'off'; });
     }
   } catch (e) { clearTimeout(timer); S.dbState = LS_OK ? 'local' : 'off'; }
@@ -1016,7 +1016,67 @@ async function syncFlow(quiet){
   const xs = j.days.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && Array.isArray(x.n));
   const same = JSON.stringify(xs) === JSON.stringify(flowDays()); S.flIx = xs; S.flAt = Date.now(); ls.set('tj-flowix', xs);
   if (!same && !quiet) flowSoft();
-  return true;
+  syncMine(); return true;
+}
+/* 내 거래 연동: flow/mine/ 은 연동 암호로 잠겨 있고, 이 기기에 암호를 넣어야만 풀림 → 1분봉 단타·스윙 기록에 자동으로 들어감 */
+const FLKEY = () => ls.get('tj-flkey', '') || '', flWeb = () => typeof claude !== 'undefined', normKey = v => String(v || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+const flNeedKey = () => !flWeb() && !FLKEY() && flowDays().some(x => x.m);
+async function flOpen(key, j){
+  const te = new TextEncoder(), un = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', te.encode(key), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('maemae-journal-mine-v1'), iterations: 200000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: un(j.iv)}, k, un(j.ct))));
+}
+const flMine = () => S.flM || (S.flM = ls.get('tj-flmine', {}) || {});
+async function syncMine(){
+  if (S.flBusy || !S.ready || !(S.dbState === 'local' || (S.dbState === 'on' && S.snapDays && S.snapSw))) return 0; S.flBusy = true; let n = 0;
+  try {
+    const M = flMine(), key = FLKEY();
+    for (const ix of flowDays().filter(x => x.m).slice(-40)) {
+      if (M[ix.d]?.at === ix.at) continue;
+      let mine = null;
+      if (flWeb()) mine = (await flowGet(ix.d + '.json'))?.mine;
+      else if (key) { const j = await flowGet('mine/' + ix.d + '.json'); if (j) try { mine = await flOpen(key, j); } catch (e) { S.flBad = true; } }
+      if (!Array.isArray(mine)) continue;
+      const got = await addMine(ix.d, mine); if (got < 0) continue;
+      n += got; M[ix.d] = {at: ix.at, mine}; ls.set('tj-flmine', M);
+    }
+  } finally { S.flBusy = false; }
+  if (n) toast(`내 거래 ${n}건을 기록에 자동으로 넣었어요`);
+  if (n && (S.tab !== 'write' || S.book === 'toc')) render(); else if (n && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) keepY(); else flowSoft();
+  return n;
+}
+/* 이미 손으로 적은 거래·지운 거래는 다시 넣지 않음. 고친 내용도 그대로 둠 */
+async function addMine(d, mine){
+  let n = 0; const seen = {}, used = new Set();
+  for (const x of mine) {
+    if (!x || !x.n || !x.bp || !x.qty) continue;
+    if (x.k === 'sw') {
+      if (!x.bd) continue; const id = 'sw-fl' + hash([x.n, x.bd, x.bp, x.qty].join('|')), old = S.db.swings.get(id), sold = !!(x.sd && x.sp);
+      if (old && (old.deleted || old.sd || !sold)) continue;
+      const hand = (S.swings || []).find(z => z.id !== id && z.n === x.n && z.bd === x.bd && +z.bp === +x.bp && +z.qty === +x.qty); if (hand && (hand.sd || !sold)) continue;
+      const b = old || (hand ? {...hand} : {n: x.n, bd: x.bd, bp: x.bp, qty: x.qty, why: x.why || '', memo: ''}), y = {...b, sd: sold ? x.sd : '', sp: sold ? x.sp : null, pm: null, updated: Date.now()}; delete y.id;
+      const c = sold ? swCalc(y) : null; y.pnl = c ? c.pnl : null;
+      if (!(await put('swings', hand ? hand.id : id, y))) return -1; n++; continue;
+    }
+    if (!x.sp) continue;
+    const base = [d, x.n, x.t || '', x.bp, x.sp, x.qty].join('|'), c = seen[base] = (seen[base] || 0) + 1, id = d + '_fl' + hash(base + '|' + c);
+    const skip = ls.get('tj-flskip', {}) || {}; if (S.db.days.has(id) || skip[id]) { used.add(id); continue; }
+    const hand = (S.byDate.get(d) || []).find(z => !used.has(z.id) && z.n === x.n && +z.bp === +x.bp && +z.sp === +x.sp && +z.qty === +x.qty); if (hand) { used.add(hand.id); skip[id] = 1; ls.set('tj-flskip', skip); continue; } // 손으로 적은 거래로 봄
+    const net = x.pnl ?? costOf(x, d)?.net ?? null;
+    if (!(await put('days', id, {id, d, n: x.n, c: S.codeByName.get(x.n) || null, bp: x.bp, sp: x.sp, qty: x.qty, amt: x.bp * x.qty, cnt: 1, tm: normTm(x.t) ?? null, te: null, why: null, pnl: net, w: net > 0, auto: 1, updated: Date.now()}))) return -1;
+    used.add(id); n++;
+  }
+  return n;
+}
+const flKeyCard = () => !flNeedKey() ? '' : `<div class="card" id="flKeyBox"><h2>내 거래 자동 연동</h2><div class="note" style="margin-bottom:8px">연동 암호를 한 번만 넣으면, 분석이 올라올 때마다 내 거래가 기록·달력·분석에 자동으로 들어가요.</div><input class="in" id="flKeyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"><button class="btn primary wide" style="margin-top:8px" data-act="flKey">연동하기</button></div>`;
+async function flKeySave(b){
+  const k = normKey($('#flKeyIn')?.value); if (k.length !== 20) return toast('연동 암호 20자를 그대로 넣어 주세요');
+  const ix = flowDays().filter(x => x.m).at(-1); b.disabled = true; b.textContent = '확인 중…';
+  const j = ix && await flowGet('mine/' + ix.d + '.json'); let ok = false;
+  if (j) try { await flOpen(k, j); ok = true; } catch (e) {}
+  if (!ok) { b.disabled = false; b.textContent = '연동하기'; return toast(j ? '암호가 달라요 — 다시 확인해 주세요' : '인터넷 연결을 확인해 주세요'); }
+  ls.set('tj-flkey', k); S.flBad = false; keepY(); if (!(await syncMine())) toast('연동했어요 — 새로 넣을 거래는 없어요');
 }
 async function loadFlow(d, quiet){
   const ix = flowDays().find(x => x.d === d); if (!ix) return null;
@@ -1046,13 +1106,13 @@ function flowCard(d){
   const C = S.fl || (S.fl = ls.get('tj-flow', {}) || {}), j = C[d]; if (!j || j.at !== ix.at) loadFlow(d);
   if (!j) return `<div class="card" id="flowBox"><h2>체결 분석 <small>${ix.n.length}종목</small></h2><div class="note">받는 중이에요. 안 나오면 인터넷 연결을 확인하고 다시 받아 주세요.</div><button class="btn" style="margin-top:8px" data-act="flGet">다시 받기</button></div>`;
   const s = j.stocks.find(x => x.n === S.flN) || j.stocks[0]; if (!s) return '<div id="flowBox"></div>';
-  const p = s.plan, rr = p && p.buy > p.stop ? (p.target - p.buy) / (p.buy - p.stop) : null, L = s.lines || [], my = (j.mine || []).filter(x => x.n === s.n);
+  const p = s.plan, rr = p && p.buy > p.stop ? (p.target - p.buy) / (p.buy - p.stop) : null, L = s.lines || [], my = (flMine()[d]?.mine || j.mine || []).filter(x => x.k !== 'sw').filter(x => x.n === s.n);
   const i0 = s.rows.findIndex(r => r[0] === s.ref), near = i0 < 0 ? s.rows.slice(0, 11) : s.rows.slice(Math.max(0, i0 - 5), i0 + 6), rows = S.flAll ? s.rows : near;
   return `<div class="card" id="flowBox"><h2>체결 분석 <small>영웅문 당일체결 · 1분 단위</small></h2>
     <div class="chips">${j.stocks.map(x => `<button class="chip${x.n === s.n ? ' on' : ''}" data-act="flN" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>
     ${p ? `<div class="flp"><div><span>매수</span><b>${won(p.buy)}</b></div><div><span>손절</span><b class="dn">${won(p.stop)}</b></div><div><span>목표</span><b class="up">${won(p.target)}</b></div><div><span>목표 ÷ 손절 폭</span><b>${rr != null ? rr.toFixed(1) + '배' : '–'}</b></div></div>` : ''}
     ${flowChart(s)}
-    ${my.map(x => `<div class="flm"><b>내 거래</b> ${esc(x.t || '')} ${won(x.bp)} → ${won(x.sp)} · ${won(x.qty)}주 · <b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}원</b>${x.why ? `<div>${esc(x.why)}</div>` : ''}</div>`).join('')}
+    ${my.map(x => `<div class="flm"><b>내 거래</b> ${esc(x.t || '')} · ${won(x.bp)} → ${won(x.sp)} · ${won(x.qty)}주 · <b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}원</b>${x.why ? `<div>${esc(x.why)}</div>` : ''}</div>`).join('')}
     <dl class="fld">${L.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
     <table class="tbl flt"><tr><th>시간</th><th class="n">가격</th><th class="n">매도</th><th class="n">매수</th><th class="n">억</th></tr>${rows.map(r => `<tr class="${r[0] === s.ref ? 'on' : /매수 급증/.test(r[5]) ? 'fb' : /매도 급증/.test(r[5]) ? 'fs' : /마름/.test(r[5]) ? 'fq' : ''}"><td>${esc(r[0])}</td><td class="n">${won(r[1])}</td><td class="n dn">${won(r[2])}</td><td class="n up">${won(r[3])}</td><td class="n">${r[4] == null ? '–' : (+r[4]).toFixed(1)}</td></tr>`).join('')}</table>
     <button class="btn wide" style="margin-top:8px" data-act="flAll">${S.flAll ? '터진 분 앞뒤만 보기' : `1분 표 전체 보기 (${s.rows.length}분)`}</button>
@@ -1628,7 +1688,7 @@ function pagerHtml(p){
     <button class="pg r" data-act="bookGo" data-dir="1" ${bookOk(nx) ? '' : 'disabled'}>${nx && bookOk(nx) ? esc(bookLabel(nx)) : ''} ▶</button></div>`;
 }
 function tocPage(){
-  return pagerHtml('toc') + calendarHtml() +
+  return pagerHtml('toc') + flKeyCard() + calendarHtml() +
     `<button class="btn primary wide" style="margin:0 0 12px" data-act="bookToday" data-k="dt">오늘 1분봉 단타 기입</button><button class="btn swst wide" style="margin:-4px 0 12px" data-act="bookToday" data-k="sw">오늘 스윙 기입</button>` +
     weekBlocks(monOf(today()), true);
 }
@@ -1723,7 +1783,7 @@ function dayPage(d){
   ${wTabHtml(d)}
   ${wTab() === 'sw' ? swDayHtml(d) : `<div class="card"><h2>1분봉 단타 기입 <small>줄 누르면 고치기</small></h2>
     <div id="itemsBox">${itemsHtml()}</div></div>
-  ${flowCard(d)}`}
+  ${flKeyCard()}${flowCard(d)}`}
   <div class="card"><h2>장 · 주도</h2><label class="f">당일 주도<input data-dk="lead" value="${esc(dd.lead)}" placeholder="반도체 — 삼성전기"></label>
     ${macroWriteBox(d)}
     <label class="f" style="margin-top:10px">내 장분위기 메모<textarea data-dk="mood" style="min-height:64px" placeholder="미장, 선물, 지수 흐름 · 시황과 다르게 본 점">${esc(dd.mood)}</textarea></label></div>
@@ -2183,6 +2243,7 @@ document.addEventListener('click', async e => {
   if (act === 'fold') { const f = ls.get('tj-fold', {}) || {}; f[ds.k] = !isFold(ds.k); ls.set('tj-fold', f); return keepY(); }
   if (act === 'wTab') { if (ds.k === 'sw' && wTab() === 'dt') { const f = S.draft?.items?.[0]; if (f?.id) S.draft.items = [blankItem()]; } else if (ds.k === 'dt' && S.draft?.items?.[0]?.id) S.draft.items = [blankItem()]; setWTab(ds.k); return keepY(); }
   if (act === 'dtWhy') { const it = S.draft.items[0], v = (it.why || '').trim(); if (!v.split(' · ').includes(ds.w)) it.why = v ? v + ' · ' + ds.w : ds.w; const e = document.querySelector('[data-ik=why]'); if (e) e.value = it.why; return keepDraft(); }
+  if (act === 'flKey') return flKeySave(b);
   if (act === 'flN') { S.flN = ds.n; return keepY(); }
   if (act === 'flAll') { S.flAll = !S.flAll; return keepY(); }
   if (act === 'flGet') { b.disabled = true; b.textContent = '받는 중…'; S.flTry = {}; await syncFlow(true); await loadFlow(S.draft.date, true); return keepY(); }
@@ -2347,6 +2408,7 @@ async function load(){
   try { window.MaemaeApp && MaemaeApp.ready && MaemaeApp.ready(APP_VERSION); } catch (e) {}
   S.mkLast = ls.get('tj-mklast', null);
   setTimeout(syncFlow, 1200); // 당일체결 분석
+  setInterval(() => { if (!document.hidden) syncFlow(); }, 180e3); // 켜 둔 동안 3분마다 새 분석 확인
   setTimeout(syncMarket, 2500); // 새 기록에 장마감 시세 붙이기
   setTimeout(syncLatest, 3500); // 스윙 보유 중 평가용 종가
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncMarket(); if (Date.now() - (S.flAt || 0) > 60e3) syncFlow(); } });
