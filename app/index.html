@@ -29,11 +29,11 @@ button{cursor:pointer}
 .wseg{position:sticky;top:-14px;z-index:5;border:1px solid var(--line)}.wseg button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;font-size:15.5px}.wseg small{font-weight:500;font-size:11.5px;color:var(--muted)}.wseg button.on{color:var(--accent)}.wseg button.swtab.on{background:color-mix(in srgb,var(--swy) 30%,var(--panel));color:var(--ink)}
 .tform .t3{grid-template-columns:.8fr 2.6fr}.tform .ii[data-ik=te]{text-align:center!important}.tform .ii[data-ik=why]{text-align:left!important}
 .flb{display:block;font-size:10.5px;font-weight:600;color:var(--accent);line-height:1.2;white-space:nowrap}
-.flp{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:6px;margin:0 0 6px}.flp div{background:var(--soft);border-radius:9px;padding:7px 4px;text-align:center}.flp span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}.flp b{font-size:15px;font-variant-numeric:tabular-nums}
-.flc{display:block;width:100%;height:auto}.flc .pr{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.flc .b{fill:var(--up)}.flc .s{fill:var(--down)}.flc .rf{fill:var(--swy);opacity:.28}.flc .lv{stroke-width:1;stroke-dasharray:4 3;stroke:var(--muted)}.flc .lv.up{stroke:var(--up)}.flc .lv.dn{stroke:var(--down)}.flc text{font-size:10.5px;fill:var(--muted)}.flc .lt.up{fill:var(--up)}.flc .lt.dn{fill:var(--down)}.flc .lt.ik{fill:var(--ink)}
+.flp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}.flp div{background:var(--soft);border-radius:9px;padding:7px 4px;text-align:center}.flp span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}.flp b{font-size:15px;font-variant-numeric:tabular-nums}
+.flc{display:block;width:100%;height:auto}.flc .pr{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.flc .v{fill:var(--muted);opacity:.65}.flc .v.on{fill:var(--swy);opacity:1}.flc .cn{fill:none;stroke:var(--accent);stroke-width:1.6}.flc .bd.u{fill:var(--up);opacity:.13}.flc .bd.h{fill:var(--good);opacity:.1}.flc .bd.x{fill:var(--down);opacity:.12}.flc .vi{stroke:var(--swy);stroke-width:1.5}.flc .lv{stroke-width:1;stroke-dasharray:4 3;stroke:var(--muted)}.flc .lv.up{stroke:var(--up)}.flc .lv.dn{stroke:var(--down)}.flc text{font-size:10.5px;fill:var(--muted)}.flc .lt.up{fill:var(--up)}.flc .lt.dn{fill:var(--down)}.flc .lt.ik{fill:var(--ink)}
 .flm{background:var(--soft);border-radius:9px;padding:9px 10px;font-size:13px;line-height:1.55;margin:6px 0}
-.fld{margin:8px 0 12px;font-size:14px;line-height:1.6}.fld dt{font-weight:700;margin-top:9px}.fld dd{margin:1px 0 0}
-.flt th{white-space:nowrap}.flt td{font-variant-numeric:tabular-nums}.flt tr.on td{background:color-mix(in srgb,var(--swy) 32%,var(--panel));font-weight:700}.flt tr.fb td{background:color-mix(in srgb,var(--up) 9%,var(--panel))}.flt tr.fs td{background:color-mix(in srgb,var(--down) 9%,var(--panel))}.flt tr.fq td{background:var(--soft)}
+.flt tr.sg td{vertical-align:top;padding-top:8px;padding-bottom:8px}.flt tr.sg td:first-child{border-left:4px solid var(--line);padding-left:8px}.flt tr.sg.u td:first-child{border-left-color:var(--up)}.flt tr.sg.h td:first-child{border-left-color:var(--good)}.flt tr.sg.x td:first-child{border-left-color:var(--down)}.vit{font-size:10.5px;font-weight:700;color:var(--sw)}
+.flt{font-size:13px;width:100%}.flt th{white-space:nowrap;font-size:12px}.tbl.flt :is(th,td){padding-left:2px;padding-right:2px}.tbl.flt td{font-size:12.5px;letter-spacing:-.3px}.tbl.flt .note{font-size:11.5px}.flt td{font-variant-numeric:tabular-nums}.flt tr.on td{background:color-mix(in srgb,var(--swy) 32%,var(--panel));font-weight:700}.flt tr.fb td{background:color-mix(in srgb,var(--up) 9%,var(--panel))}.flt tr.fs td{background:color-mix(in srgb,var(--down) 9%,var(--panel))}.flt tr.fq td{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -334,7 +334,7 @@ button.card.rcard{display:block;width:100%;text-align:left;color:var(--ink);font
 <script src="/assets/personal.js"></script>
 <script>
 {
-const APP_VERSION = '2026.12.29.0110'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
+const APP_VERSION = '2026.12.29.0130'; // yyyy.MM.dd.HHmm — 앱(안드로이드)이 문자열로 비교해서 새 화면 코드를 받을지 정함
 /* ================= 기본 ================= */
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1086,37 +1086,45 @@ async function loadFlow(d, quiet){
   C[d] = {...j, at: ix.at}; for (const k of Object.keys(C).sort().slice(0, -40)) delete C[k];
   ls.set('tj-flow', C); if (!quiet) flowSoft(); return C[d];
 }
+const segKind = l => /실패/.test(l) ? '' : /1차 상승|2차 상승|재시도/.test(l) ? 'u' : /깨짐|투매|밀림/.test(l) && !/안 깨짐/.test(l) ? 'x' : /지지|눌림|옆걸음|안 깨짐/.test(l) ? 'h' : '';
+const segEnds = t => { const m = String(t).match(/\d\d:\d\d/g) || []; return [m[0], m[1] || m[0]]; };
 function flowChart(s){
   const all = s.rows.filter(r => r[1] != null), i0 = all.findIndex(r => r[0] === s.ref), rs = i0 < 0 ? all : all.slice(Math.max(0, i0 - 20), i0 + 21); if (rs.length < 3) return '';
-  const W = 340, x0 = 6, x1 = 288, st = (x1 - x0) / rs.length, X = i => x0 + st * (i + .5), ps = rs.map(r => r[1]), pl = s.plan;
-  const lv = [pl?.target != null && ['목표', pl.target, 'up'], pl?.buy != null && ['매수', pl.buy, 'ik'], pl?.stop != null && ['손절', pl.stop, 'dn']].filter(Boolean);
-  const lo = Math.min(...ps, ...lv.map(l => l[1])), hi = Math.max(...ps, ...lv.map(l => l[1])), Y = p => 12 + (hi - p) / ((hi - lo) || 1) * 108;
-  const mv = Math.max(...rs.map(r => Math.max(r[2] || 0, r[3] || 0))) || 1, B = 172, H = 38, bw = Math.max(2, st - 2), ri = rs.findIndex(r => r[0] === s.ref);
-  let ly = lv.map(l => ({l, y: Y(l[1])})).sort((a, b) => a.y - b.y); ly.forEach((o, i) => { o.t = i ? Math.max(o.y, ly[i - 1].t + 23) : o.y; }); const ov = ly.length ? ly.at(-1).t - 116 : 0; if (ov > 0) ly.forEach(o => o.t -= ov);
-  return `<svg class="flc" viewBox="0 0 ${W} 226" role="img" aria-label="${esc(s.n)} ${esc(s.ref || '')} 앞뒤 20분 가격과 체결량">
-    ${ri >= 0 ? `<rect x="${X(ri) - st / 2}" y="4" width="${st}" height="${B + H - 4}" class="rf"/>` : ''}
-    ${ly.map(({l, y, t}) => `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" class="lv ${l[2]}"/><text x="${x1 + 5}" y="${t}" class="lt ${l[2]}">${l[0]}</text><text x="${x1 + 5}" y="${t + 11}" class="lt ${l[2]}">${won(l[1])}</text>`).join('')}
+  const W = 340, x0 = 6, x1 = 284, st = (x1 - x0) / rs.length, X = i => x0 + st * (i + .5), ps = rs.map(r => r[1]);
+  const lv = [s.res != null && ['돌파선', s.res, 'up'], s.sup != null && ['지지선', s.sup, 'dn']].filter(Boolean);
+  const lo = Math.min(...ps, ...lv.map(l => l[1])), hi = Math.max(...ps, ...lv.map(l => l[1])), Y = p => 24 + (hi - p) / ((hi - lo) || 1) * 104;
+  const mv = Math.max(...rs.map(r => r[2] || 0)) || 1, bw = Math.max(2, st - 2), ri = rs.findIndex(r => r[0] === s.ref);
+  const cs = rs.map(r => r[4] || 0), cl = Math.min(...cs), ch = Math.max(...cs), C = v => 196 + (ch - v) / ((ch - cl) || 1) * 34;
+  const ty = lv.map(l => Y(l[1])); if (ty.length === 2 && ty[1] - ty[0] < 24) ty[1] = ty[0] + 24;
+  const bands = (s.segs || []).map(g => { const [a, z] = segEnds(g[1]), ia = rs.findIndex(r => r[0] >= a), iz = rs.findLastIndex(r => r[0] <= z), k = segKind(g[0]); if (ia < 0 || iz < ia || !k) return ''; const xa = X(ia) - st / 2, w = (iz - ia + 1) * st, n = (g[0].match(/[12]차/) || [k === 'h' && /^지지/.test(g[0]) ? '지지' : ''])[0];
+    return `<rect x="${xa.toFixed(1)}" y="16" width="${w.toFixed(1)}" height="116" class="bd ${k}"/>${n ? `<text x="${(xa + w / 2).toFixed(1)}" y="11" text-anchor="middle" class="lt ${k === 'u' ? 'up' : ''}">${n}</text>` : ''}`; }).join('');
+  const vi = [['1차 VI', s.vi1], ['2차 VI', s.vi2]].map(([l, v]) => { const i = v ? rs.findIndex(r => r[0] === v[0]) : -1; return i < 0 ? '' : `<line x1="${X(i)}" x2="${X(i)}" y1="16" y2="132" class="vi"/><text x="${X(i)}" y="142" text-anchor="middle" class="lt">${l}</text>`; }).join('');
+  return `<svg class="flc" viewBox="0 0 ${W} 248" role="img" aria-label="${esc(s.n)} ${esc(s.ref || '')} 앞뒤 20분 가격, 거래량, 누적순매수">
+    ${bands}${vi}
+    ${lv.map((l, i) => `<line x1="${x0}" x2="${x1}" y1="${Y(l[1]).toFixed(1)}" y2="${Y(l[1]).toFixed(1)}" class="lv ${l[2]}"/><text x="${x1 + 5}" y="${ty[i].toFixed(1)}" class="lt ${l[2]}">${l[0]}</text><text x="${x1 + 5}" y="${(ty[i] + 11).toFixed(1)}" class="lt ${l[2]}">${won(l[1])}</text>`).join('')}
     <polyline points="${rs.map((r, i) => X(i).toFixed(1) + ',' + Y(r[1]).toFixed(1)).join(' ')}" class="pr"/>
-    ${rs.map((r, i) => `<rect x="${(X(i) - bw / 2).toFixed(1)}" width="${bw.toFixed(1)}" y="${(B - (r[3] || 0) / mv * H).toFixed(1)}" height="${((r[3] || 0) / mv * H).toFixed(1)}" class="b"/><rect x="${(X(i) - bw / 2).toFixed(1)}" width="${bw.toFixed(1)}" y="${B + 1}" height="${((r[2] || 0) / mv * H).toFixed(1)}" class="s"/>`).join('')}
-    <text x="${x1 + 5}" y="${B - 8}" class="lt up">매수체결</text><text x="${x1 + 5}" y="${B + 16}" class="lt dn">매도체결</text>
-    <text x="${x0}" y="224" class="ax">${rs[0][0]}</text>${ri > 0 ? `<text x="${X(ri)}" y="224" class="ax" text-anchor="middle">${esc(s.ref)} 터짐</text>` : ''}<text x="${x1}" y="224" class="ax" text-anchor="end">${rs.at(-1)[0]}</text></svg>`;
+    ${rs.map((r, i) => { const h = (r[2] || 0) / mv * 38; return `<rect x="${(X(i) - bw / 2).toFixed(1)}" width="${bw.toFixed(1)}" y="${(186 - h).toFixed(1)}" height="${h.toFixed(1)}" class="v${i === ri ? ' on' : ''}"/>`; }).join('')}
+    <text x="${x1 + 5}" y="182" class="lt">거래량</text>
+    <polyline points="${cs.map((v, i) => X(i).toFixed(1) + ',' + C(v).toFixed(1)).join(' ')}" class="cn"/><text x="${x1 + 5}" y="212" class="lt">누적</text><text x="${x1 + 5}" y="223" class="lt">순매수</text>
+    <text x="${x0}" y="246" class="ax">${rs[0][0]}</text>${ri > 0 ? `<text x="${X(ri)}" y="246" class="ax" text-anchor="middle">${esc(s.ref)} 터짐</text>` : ''}<text x="${x1}" y="246" class="ax" text-anchor="end">${rs.at(-1)[0]}</text></svg>`;
 }
+const sgn = v => v == null ? '–' : (v > 0 ? '+' : '') + won(v);
 function flowCard(d){
   const ix = flowDays().find(x => x.d === d); if (!ix) return '<div id="flowBox"></div>';
-  const C = S.fl || (S.fl = ls.get('tj-flow', {}) || {}), j = C[d]; if (!j || j.at !== ix.at) loadFlow(d);
+  const C = S.fl || (S.fl = ls.get('tj-flow', {}) || {}), j0 = C[d], j = j0 && j0.v === 2 ? j0 : null; if (!j || j.at !== ix.at) loadFlow(d);
   if (!j) return `<div class="card" id="flowBox"><h2>체결 분석 <small>${ix.n.length}종목</small></h2><div class="note">받는 중이에요. 안 나오면 인터넷 연결을 확인하고 다시 받아 주세요.</div><button class="btn" style="margin-top:8px" data-act="flGet">다시 받기</button></div>`;
   const s = j.stocks.find(x => x.n === S.flN) || j.stocks[0]; if (!s) return '<div id="flowBox"></div>';
-  const p = s.plan, rr = p && p.buy > p.stop ? (p.target - p.buy) / (p.buy - p.stop) : null, L = s.lines || [], my = (flMine()[d]?.mine || j.mine || []).filter(x => x.k !== 'sw').filter(x => x.n === s.n);
-  const i0 = s.rows.findIndex(r => r[0] === s.ref), near = i0 < 0 ? s.rows.slice(0, 11) : s.rows.slice(Math.max(0, i0 - 5), i0 + 6), rows = S.flAll ? s.rows : near;
+  const my = (flMine()[d]?.mine || j.mine || []).filter(x => x.k !== 'sw' && x.n === s.n), tile = (l, v, t, c) => `<div><span>${l}</span><b class="${c || ''}">${v != null ? won(v) : '없음'}</b><span>${t ? esc(t) : '&nbsp;'}</span></div>`;
+  const i0 = s.rows.findIndex(r => r[0] === s.ref), rows = S.flAll || i0 < 0 ? s.rows : s.rows.slice(Math.max(0, i0 - 5), i0 + 6), viT = t => s.vi1 && s.vi1[0] === t ? '1차 VI' : s.vi2 && s.vi2[0] === t ? '2차 VI' : '';
   return `<div class="card" id="flowBox"><h2>체결 분석 <small>영웅문 당일체결 · 1분 단위</small></h2>
     <div class="chips">${j.stocks.map(x => `<button class="chip${x.n === s.n ? ' on' : ''}" data-act="flN" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>
-    ${p ? `<div class="flp"><div><span>매수</span><b>${won(p.buy)}</b></div><div><span>손절</span><b class="dn">${won(p.stop)}</b></div><div><span>목표</span><b class="up">${won(p.target)}</b></div><div><span>목표 ÷ 손절 폭</span><b>${rr != null ? rr.toFixed(1) + '배' : '–'}</b></div></div>` : ''}
+    <div class="flp">${tile('시가', s.o)}${tile('지지선', s.sup, '', 'dn')}${tile('돌파선', s.res, '', 'up')}${tile('고가', s.hi?.[1], s.hi?.[0])}${tile('1차 VI', s.vi1?.[1], s.vi1?.[0])}${tile('2차 VI', s.vi2?.[1], s.vi2?.[0])}</div>
     ${flowChart(s)}
-    ${my.map(x => `<div class="flm"><b>내 거래</b> ${esc(x.t || '')} · ${won(x.bp)} → ${won(x.sp)} · ${won(x.qty)}주 · <b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}원</b>${x.why ? `<div>${esc(x.why)}</div>` : ''}</div>`).join('')}
-    <dl class="fld">${L.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
-    <table class="tbl flt"><tr><th>시간</th><th class="n">가격</th><th class="n">매도</th><th class="n">매수</th><th class="n">억</th></tr>${rows.map(r => `<tr class="${r[0] === s.ref ? 'on' : /매수 급증/.test(r[5]) ? 'fb' : /매도 급증/.test(r[5]) ? 'fs' : /마름/.test(r[5]) ? 'fq' : ''}"><td>${esc(r[0])}</td><td class="n">${won(r[1])}</td><td class="n dn">${won(r[2])}</td><td class="n up">${won(r[3])}</td><td class="n">${r[4] == null ? '–' : (+r[4]).toFixed(1)}</td></tr>`).join('')}</table>
+    ${my.map(x => `<div class="flm"><b>내 거래</b> ${esc(x.t || '')} · ${won(x.bp)} → ${won(x.sp)} · ${won(x.qty)}주 · <b class="${cls(x.pnl)}">${x.pnl > 0 ? '+' : ''}${won(x.pnl)}원</b></div>`).join('')}
+    <table class="tbl flt"><tr><th>구간</th><th class="n">가격</th><th class="n">거래량</th><th class="n">누적순매수</th></tr>${(s.segs || []).map(g => `<tr class="sg ${segKind(g[0])}"><td><b>${esc(g[0])}</b><div class="note">${esc(g[1])}</div></td><td class="n">${won(g[2])}<br>→ ${won(g[3])}<div class="${cls(g[4])}">${g[4] > 0 ? '+' : ''}${g[4].toFixed(1)}%</div></td><td class="n">${won(g[5])}<div class="note">${g[6].toFixed(1)}억</div></td><td class="n ${cls(g[7])}">${sgn(g[7])}</td></tr>`).join('')}</table>
+    <table class="tbl flt" style="margin-top:14px"><tr><th>시간</th><th class="n">가격</th><th class="n">거래량</th><th class="n">억</th><th class="n">누적순매수</th></tr>${rows.map(r => `<tr class="${r[0] === s.ref ? 'on' : /매수 급증/.test(r[5]) ? 'fb' : /매도 급증/.test(r[5]) ? 'fs' : /마름/.test(r[5]) ? 'fq' : ''}"><td>${esc(r[0])}${viT(r[0]) ? `<div class="vit">${viT(r[0])}</div>` : ''}</td><td class="n">${won(r[1])}</td><td class="n">${won(r[2])}</td><td class="n">${r[3] == null ? '–' : (+r[3]).toFixed(1)}</td><td class="n ${cls(r[4])}">${sgn(r[4])}</td></tr>`).join('')}</table>
     <button class="btn wide" style="margin-top:8px" data-act="flAll">${S.flAll ? '터진 분 앞뒤만 보기' : `1분 표 전체 보기 (${s.rows.length}분)`}</button>
-    <div class="note" style="margin-top:8px">빨간 줄 매수 급증 · 파란 줄 매도 급증 · 회색 줄 거래 마름 · 가격은 분 종가, 자리는 결과를 보고 잡은 것</div></div>`;
+    <div class="note" style="margin-top:8px">노란 줄 터진 분 · 빨간 줄 매수 급증 · 파란 줄 매도 급증 · 회색 줄 거래 마름 · 가격은 분 종가 · 누적순매수는 09:00부터</div></div>`;
 }
 async function syncMarket(){
   if (S.mkBusy || !S.ready) return; S.mkBusy = true;
